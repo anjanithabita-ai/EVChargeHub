@@ -11,7 +11,7 @@ class StationReview extends Model
     protected $primaryKey = 'id_review';
 
     protected $fillable = [
-        'id_station',
+        'id_location',
         'id_user',
         'rating',
         'ulasan',
@@ -19,19 +19,11 @@ class StationReview extends Model
 
     public function station()
     {
-        return $this->belongsTo(
-            Location::class,
-            'id_station',
-            'id_location'
-        );
+        return $this->belongsTo(Location::class, 'id_location', 'id_location');
     }
 
     public function user()
     {
-        return $this->belongsTo(
-            User::class,
-            'id_user',
-            'id_user'
-        );
+        return $this->belongsTo(User::class, 'id_user', 'id_user');
     }
 }

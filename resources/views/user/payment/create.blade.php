@@ -2,16 +2,12 @@
 <html lang="id">
 
 <head>
-
     <meta charset="UTF-8">
-
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Pembayaran - EVChargeHub</title>
 
-
     <style>
-
         * {
             box-sizing: border-box;
         }
@@ -30,7 +26,7 @@
         }
 
         .card {
-            background: white;
+            background: #fff;
             padding: 30px;
             border-radius: 12px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, .08);
@@ -44,12 +40,8 @@
         .subtitle {
             color: #666;
             margin-bottom: 25px;
+            line-height: 1.5;
         }
-
-
-        /* =========================
-           INFORMASI TRANSAKSI
-        ========================= */
 
         .info {
             padding: 12px 0;
@@ -60,11 +52,6 @@
         .label {
             font-weight: bold;
         }
-
-
-        /* =========================
-           TOTAL
-        ========================= */
 
         .total {
             margin-top: 20px;
@@ -84,11 +71,6 @@
             margin-top: 8px;
             color: #0f5132;
         }
-
-
-        /* =========================
-           METODE PEMBAYARAN
-        ========================= */
 
         .payment-title {
             margin-top: 30px;
@@ -118,6 +100,7 @@
 
         .method input {
             margin-right: 10px;
+            accent-color: #198754;
         }
 
         .method-name {
@@ -130,173 +113,44 @@
             margin-top: 5px;
             color: #777;
             font-size: 14px;
+            line-height: 1.5;
         }
-
-
-        /* =========================
-           SUB OPTIONS
-        ========================= */
 
         .sub-options {
             display: none;
             margin: 10px 0 18px;
-            padding: 15px;
+            padding: 18px;
             background: #f8f9fa;
             border-radius: 10px;
         }
 
         .sub-options select {
             width: 100%;
-            padding: 11px;
+            padding: 12px;
             border: 1px solid #ced4da;
             border-radius: 8px;
-            margin-top: 8px;
+            margin-top: 10px;
             background: white;
             font-size: 14px;
-        }
-
-
-        /* =========================
-           VIRTUAL ACCOUNT
-        ========================= */
-
-        .va-detail {
-            display: none;
-            margin-top: 20px;
-            padding: 20px;
-            background: #f8f9fa;
-            border: 1px solid #ddd;
-            border-radius: 12px;
-        }
-
-        .va-title {
-            font-size: 20px;
-            font-weight: bold;
-            color: #0f5132;
-            margin-bottom: 15px;
-        }
-
-        .va-bank {
-            margin-bottom: 15px;
-            color: #555;
-        }
-
-        .va-label {
-            font-size: 13px;
-            color: #777;
-            margin-bottom: 6px;
-        }
-
-        .va-number {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            padding: 12px;
-            background: white;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            font-size: 20px;
-            font-weight: bold;
-            letter-spacing: 1px;
-        }
-
-        .copy-va {
-            margin-left: auto;
-            border: none;
-            background: #0d6efd;
-            color: white;
-            padding: 8px 12px;
-            border-radius: 6px;
             cursor: pointer;
-            white-space: nowrap;
         }
 
-        .copy-va:hover {
-            background: #0b5ed7;
+        .sub-options select:focus {
+            outline: none;
+            border-color: #198754;
+            box-shadow: 0 0 0 3px rgba(25, 135, 84, .12);
         }
 
-        .va-amount {
-            margin-top: 15px;
-            font-size: 15px;
-        }
-
-        .va-amount strong {
-            color: #0f5132;
-            font-size: 18px;
-        }
-
-        .va-warning {
-            margin-top: 15px;
-            padding: 10px;
-            background: #fff3cd;
-            color: #664d03;
-            border-radius: 8px;
-            font-size: 13px;
-        }
-
-
-        /* =========================
-           QRIS
-        ========================= */
-
-        .qris-container {
+        .bank-info {
             display: none;
-            margin-top: 20px;
-            padding: 25px;
-            background: #f8f9fa;
-            border: 1px solid #ddd;
-            border-radius: 12px;
-            text-align: center;
-        }
-
-        .qris-title {
-            font-size: 20px;
-            font-weight: bold;
+            margin-top: 15px;
+            padding: 13px;
+            background: #e8f8ef;
+            border-radius: 8px;
             color: #0f5132;
-            margin-bottom: 10px;
-        }
-
-        .qris-description {
-            color: #666;
             font-size: 14px;
             line-height: 1.5;
-            margin-bottom: 20px;
         }
-
-        .qris-box {
-            display: inline-block;
-            background: white;
-            padding: 15px;
-            border-radius: 10px;
-            box-shadow: 0 3px 10px rgba(0, 0, 0, .1);
-        }
-
-        .qris-box img {
-            width: 250px;
-            height: 250px;
-            display: block;
-        }
-
-        .qris-amount {
-            margin-top: 15px;
-            font-size: 22px;
-            font-weight: bold;
-            color: #0f5132;
-        }
-
-        .qris-warning {
-            margin-top: 15px;
-            padding: 10px;
-            background: #fff3cd;
-            color: #664d03;
-            border-radius: 8px;
-            font-size: 13px;
-        }
-
-
-        /* =========================
-           BUTTON
-        ========================= */
 
         .buttons {
             display: flex;
@@ -315,13 +169,15 @@
             font-size: 15px;
             cursor: pointer;
             font-family: Arial, sans-serif;
+            text-align: center;
         }
 
         .btn-payment {
             background: #0d6efd;
+            flex: 1;
         }
 
-        .btn-payment:hover {
+        .btn-payment:hover:not(:disabled) {
             background: #0b5ed7;
         }
 
@@ -338,15 +194,11 @@
             background: #5c636a;
         }
 
-
-        /* =========================
-           ALERT
-        ========================= */
-
         .alert {
             padding: 12px 15px;
             border-radius: 8px;
             margin-bottom: 20px;
+            line-height: 1.5;
         }
 
         .alert-error {
@@ -354,19 +206,18 @@
             color: #842029;
         }
 
+        .alert-success {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
         .error {
             color: #dc3545;
             font-size: 14px;
-            margin-top: 10px;
+            margin-top: 8px;
         }
 
-
-        /* =========================
-           RESPONSIVE
-        ========================= */
-
         @media (max-width: 600px) {
-
             .container {
                 margin: 20px auto;
                 padding: 15px;
@@ -376,32 +227,20 @@
                 padding: 20px;
             }
 
+            .total-price {
+                font-size: 24px;
+            }
+
             .buttons {
                 flex-direction: column;
             }
 
             .btn {
                 width: 100%;
-                text-align: center;
             }
-
-            .va-number {
-                flex-direction: column;
-                align-items: stretch;
-                text-align: center;
-            }
-
-            .copy-va {
-                margin-left: 0;
-                width: 100%;
-            }
-
         }
-
     </style>
-
 </head>
-
 
 <body>
 
@@ -409,320 +248,215 @@
 
     <div class="card">
 
-        <h1>
-            Pembayaran
-        </h1>
+        <h1>Pembayaran</h1>
 
         <div class="subtitle">
-            Pilih metode pembayaran untuk menyelesaikan transaksi charging.
+            Pilih metode pembayaran untuk menyelesaikan transaksi charging EVChargeHub.
         </div>
 
+        <div style="background:#e8f8ef;padding:14px 16px;border-radius:10px;margin-bottom:18px;color:#0f5132;">
+            <strong>Saldo EVChargeHub:</strong>
+            <span style="font-size:20px;font-weight:bold;">
+                Rp {{ number_format((float) $saldo, 0, ',', '.') }}
+            </span>
+            <a href="{{ route('user.wallet') }}" style="float:right;color:#0f5132;font-weight:bold;">Lihat dompet</a>
+        </div>
 
-        {{-- =========================================
-             ERROR
-        ========================================== --}}
-
+        {{-- ALERT ERROR --}}
         @if(session('error'))
-
             <div class="alert alert-error">
                 {{ session('error') }}
             </div>
-
         @endif
 
+        {{-- ALERT SUCCESS --}}
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
 
-        {{-- =========================================
-             INFORMASI CHARGER
-        ========================================== --}}
+        {{-- ERROR VALIDASI --}}
+        @if($errors->any())
+            <div class="alert alert-error">
+                <strong>Terjadi kesalahan:</strong>
+                <ul style="margin-bottom: 0;">
+                    @foreach($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+        @endif
 
+        {{-- INFORMASI CHARGER --}}
         <div class="info">
-
-            <span class="label">
-                Kode Charger:
-            </span>
-
-            {{ $session->charger->kode_perangkat }}
-
+            <span class="label">Kode Charger:</span>
+            {{ optional($session->charger)->kode_perangkat ?? '-' }}
         </div>
 
-
-        {{-- =========================================
-             KENDARAAN
-        ========================================== --}}
-
+        {{-- INFORMASI KENDARAAN --}}
         <div class="info">
-
-            <span class="label">
-                Kendaraan:
-            </span>
-
-            {{ $session->vehicle->merek }}
-            {{ $session->vehicle->model }}
-
+            <span class="label">Kendaraan:</span>
+            {{ optional($session->vehicle)->merek ?? '-' }}
+            {{ optional($session->vehicle)->model ?? '' }}
         </div>
 
-
-        {{-- =========================================
-             NOMOR POLISI
-        ========================================== --}}
-
+        {{-- NOMOR POLISI --}}
         <div class="info">
-
-            <span class="label">
-                Nomor Polisi:
-            </span>
-
-            {{ $session->vehicle->nomor_polisi }}
-
+            <span class="label">Nomor Polisi:</span>
+            {{ optional($session->vehicle)->nomor_polisi ?? '-' }}
         </div>
 
-
-        {{-- =========================================
-             ENERGI
-        ========================================== --}}
-
+        {{-- ENERGI --}}
         <div class="info">
-
-            <span class="label">
-                Energi:
-            </span>
-
-            {{ number_format(
-                (float) $session->energi_kwh,
-                2,
-                ',',
-                '.'
-            ) }}
-
+            <span class="label">Energi:</span>
+            {{ number_format((float) $session->energi_kwh, 2, ',', '.') }}
             kWh
-
         </div>
 
-
-        {{-- =========================================
-             DURASI
-        ========================================== --}}
-
+        {{-- DURASI --}}
         <div class="info">
-
-            <span class="label">
-                Durasi Charging:
-            </span>
-
-            {{ $session->durasi_menit }}
-            menit
-
+            <span class="label">Durasi Charging:</span>
+            {{ $session->durasi_menit ?? 0 }} menit
         </div>
 
-
-        {{-- =========================================
-             TARIF
-        ========================================== --}}
-
+        {{-- TARIF --}}
         <div class="info">
-
-            <span class="label">
-                Tarif:
-            </span>
-
-            Rp
-
-            {{ number_format(
-                (float) $session->tariff->harga_per_kwh,
-                0,
-                ',',
-                '.'
-            ) }}
-
-            /kWh
-
+            <span class="label">Tarif:</span>
+            Rp {{ number_format((float) optional($session->tariff)->harga_per_kwh, 0, ',', '.') }}/kWh
         </div>
 
-
-        {{-- =========================================
-             TOTAL
-        ========================================== --}}
-
+        {{-- TOTAL PEMBAYARAN --}}
         <div class="total">
-
             <div class="total-label">
                 Total Pembayaran
             </div>
 
             <div class="total-price">
-
-                Rp
-
-                {{ number_format(
-                    (float) $session->total_biaya,
-                    0,
-                    ',',
-                    '.'
-                ) }}
-
+                Rp {{ number_format((float) $session->total_biaya, 0, ',', '.') }}
             </div>
-
         </div>
-
-
-        {{-- =========================================
-             PILIH METODE
-        ========================================== --}}
 
         <div class="payment-title">
             Pilih Metode Pembayaran
         </div>
 
-
         <form
             id="payment-form"
-            action="{{ route(
-                'payment.process',
-                $session->id_session
-            ) }}"
+            action="{{ route('payment.process', $session->id_session) }}"
             method="POST"
         >
 
             @csrf
 
+            {{-- VIRTUAL ACCOUNT --}}
+            <label class="method">
 
-            {{-- =====================================
-            VIRTUAL ACCOUNT
-        ====================================== --}}
+                <input
+                    type="radio"
+                    name="metode"
+                    value="virtual_account"
+                    required
+                    {{ old('metode') === 'virtual_account' ? 'checked' : '' }}
+                >
 
-        <label class="method">
+                <span class="method-name">
+                    🏦 Transfer Virtual Account
+                </span>
 
-            <input
-                type="radio"
-                name="metode"
-                value="virtual_account"
-                required
-            >
+                <span class="method-description">
+                    Transfer melalui Virtual Account bank.
+                </span>
 
-            <span class="method-name">
-                🏦 Transfer Virtual Account
-            </span>
+            </label>
 
-            <span class="method-description">
-                Transfer melalui Virtual Account bank
-            </span>
+            {{-- PILIH BANK --}}
+            <div class="sub-options" id="va-options">
 
-        </label>
+                <strong>Pilih Bank</strong>
 
-        <div
-            class="sub-options"
-            id="va-options"
-        >
+                <select
+                    name="bank_va"
+                    id="bank_va"
+                    disabled
+                >
 
-            <strong>
-                Pilih Bank
-            </strong>
+                    <option value="">-- Pilih Bank --</option>
 
-            <select
-                name="bank_va"
-                id="bank_va"
-            >
-                <option value="">
-                    -- Pilih Bank --
-                </option>
+                    <option value="bca" {{ old('bank_va') === 'bca' ? 'selected' : '' }}>
+                        BCA
+                    </option>
 
-                <option value="bca">
-                    BCA
-                </option>
+                    <option value="bni" {{ old('bank_va') === 'bni' ? 'selected' : '' }}>
+                        BNI
+                    </option>
 
-                <option value="bni">
-                    BNI
-                </option>
+                    <option value="bri" {{ old('bank_va') === 'bri' ? 'selected' : '' }}>
+                        BRI
+                    </option>
 
-                <option value="bri">
-                    BRI
-                </option>
+                    <option value="mandiri" {{ old('bank_va') === 'mandiri' ? 'selected' : '' }}>
+                        Bank Mandiri
+                    </option>
 
-                <option value="mandiri">
-                    Bank Mandiri
-                </option>
+                    <option value="cimb" {{ old('bank_va') === 'cimb' ? 'selected' : '' }}>
+                        CIMB Niaga
+                    </option>
 
-                <option value="cimb">
-                    CIMB Niaga
-                </option>
+                    <option value="permata" {{ old('bank_va') === 'permata' ? 'selected' : '' }}>
+                        PermataBank
+                    </option>
 
-                <option value="permata">
-                    PermataBank
-                </option>
+                    <option value="bsi" {{ old('bank_va') === 'bsi' ? 'selected' : '' }}>
+                        Bank Syariah Indonesia
+                    </option>
 
-                <option value="bsi">
-                    Bank Syariah Indonesia
-                </option>
+                    <option value="danamon" {{ old('bank_va') === 'danamon' ? 'selected' : '' }}>
+                        Bank Danamon
+                    </option>
 
-                <option value="danamon">
-                    Bank Danamon
-                </option>
+                </select>
 
-                <option value="btn">
-                    Bank BTN
-                </option>
+                <div class="bank-info" id="bank-info">
 
-                <option value="ocbc">
-                    OCBC
-                </option>
+                    <strong>Bank dipilih:</strong>
+                    <span id="selected-bank"></span>
 
-                <option value="mega">
-                    Bank Mega
-                </option>
+                    <br><br>
 
-                <option value="panin">
-                    PaninBank
-                </option>
+                    Nomor Virtual Account akan ditampilkan setelah Anda menekan tombol Proses Pembayaran.
 
-                <option value="maybank">
-                    Maybank Indonesia
-                </option>
+                </div>
 
-                <option value="uob">
-                    UOB Indonesia
-                </option>
+                <p style="font-size:13px;color:#777;margin-bottom:0;margin-top:12px;line-height:1.5;">
+                    Silakan pilih bank yang akan digunakan untuk melakukan transfer Virtual Account.
+                </p>
 
-                <option value="dbs">
-                    DBS Indonesia
-                </option>
+            </div>
 
-                <option value="jago">
-                    Bank Jago
-                </option>
+            {{-- SALDO EVCHARGEHUB --}}
+            <label class="method">
+                <input
+                    type="radio"
+                    name="metode"
+                    value="saldo"
+                    {{ old('metode') === 'saldo' ? 'checked' : '' }}
+                >
+                <span class="method-name">👛 Saldo EVChargeHub</span>
+                <span class="method-description">
+                    Bayar langsung menggunakan saldo dompet Anda. Saldo akan dipotong setelah pembayaran dikonfirmasi.
+                    Saldo tersedia: <strong>Rp {{ number_format((float) $saldo, 0, ',', '.') }}</strong>.
+                </span>
+            </label>
 
-                <option value="seabank">
-                    SeaBank
-                </option>
-
-                <option value="neo">
-                    Bank Neo Commerce
-                </option>
-
-                <option value="btpn">
-                    SMBC Indonesia
-                </option>
-            </select>
-
-            <p style="font-size:13px;color:#777;margin-bottom:0;margin-top:10px;">
-                Pilih bank yang akan digunakan untuk melakukan transfer
-                Virtual Account.
-            </p>
-
-        </div>
-
-
-            {{-- 
-
-            {{-- =====================================
-                 QRIS
-            ====================================== --}}
-
+            {{-- QRIS --}}
             <label class="method">
 
                 <input
                     type="radio"
                     name="metode"
                     value="qr"
+                    {{ old('metode') === 'qr' ? 'checked' : '' }}
                 >
 
                 <span class="method-name">
@@ -730,119 +464,30 @@
                 </span>
 
                 <span class="method-description">
-                    Pembayaran menggunakan QRIS
+                    Pembayaran menggunakan QRIS. Barcode akan ditampilkan setelah Anda menekan tombol Proses Pembayaran.
                 </span>
 
             </label>
 
-
-            {{-- <div
-                id="qris-container"
-                class="qris-container"
-            >
-
-                <div class="qris-title">
-                    Scan QRIS
-                </div>
-
-                <div class="qris-description">
-
-                    QR Code simulasi untuk kebutuhan
-                    sistem EVChargeHub.
-
-                </div> --}}
-
-                {{-- <div class="qris-box">
-
-                    <img
-                        src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data={{ urlencode('EVChargeHub-Payment-' . $session->id_session . '-Rp' . $session->total_biaya) }}"
-                        alt="QRIS EVChargeHub"
-                    >
-
-                </div> --}}
-
-                {{-- <div class="qris-amount">
-
-                    Rp
-
-                    {{ number_format(
-                        (float) $session->total_biaya,
-                        0,
-                        ',',
-                        '.'
-                    ) }}
-
-                </div> --}}
-
-                {{-- <div style="margin-top:5px;color:#777;font-size:13px;">
-
-                    ID Sesi:
-                    #{{ $session->id_session }}
-
-                </div>
-
-                <div class="qris-warning">
-
-                    QR Code ini bukan QRIS pembayaran aktif.
-
-                </div>
-
-            </div> --}}
-
-
-         
-
-
-            {{-- =====================================
-                 ERROR VIRTUAL ACCOUNT
-            ====================================== --}}
-
+            {{-- ERROR BANK --}}
             @error('bank_va')
-
                 <div class="error">
                     {{ $message }}
                 </div>
-
             @enderror
 
-
-            {{-- =====================================
-                 ERROR KARTU
-            ====================================== --}}
-
-            @error('card_type')
-
-                <div class="error">
-                    {{ $message }}
-                </div>
-
-            @enderror
-
-
-            {{-- =====================================
-                 ERROR METODE
-            ====================================== --}}
-
+            {{-- ERROR METODE --}}
             @error('metode')
-
                 <div class="error">
                     {{ $message }}
                 </div>
-
             @enderror
 
-
-            {{-- =====================================
-                 BUTTON
-            ====================================== --}}
-
+            {{-- TOMBOL --}}
             <div class="buttons">
 
                 <a
-                    href="{{ route(
-                        'charging.monitor',
-                        $session->id_session
-                    ) }}"
+                    href="{{ route('charging.monitor', $session->id_session) }}"
                     class="btn btn-back"
                 >
                     ← Kembali
@@ -864,450 +509,140 @@
 
 </div>
 
-
 <script>
-
 document.addEventListener('DOMContentLoaded', function () {
 
-    /* =========================
-       ELEMENT
-    ========================= */
-
-    const radios =
-        document.querySelectorAll(
-            'input[name="metode"]'
-        );
-
-    const vaBox =
-        document.getElementById(
-            'va-options'
-        );
-
-    const vaSelect =
-        document.getElementById(
-            'bank_va'
-        );
-
-    const vaDetail =
-        document.getElementById(
-            'va-detail'
-        );
-
-    const vaBankName =
-        document.getElementById(
-            'va-bank-name'
-        );
-
-    const vaNumber =
-        document.getElementById(
-            'va-number'
-        );
-
-    const cardBox =
-        document.getElementById(
-            'card-options'
-        );
-
-    const qrisBox =
-        document.getElementById(
-            'qris-container'
-        );
-
-    const cardSelect =
-        document.getElementById(
-            'card_type'
-        );
-
-    const paymentButton =
-        document.getElementById(
-            'payment-button'
-        );
-
-
-    /* =========================
-       DATA BANK
-    ========================= */
+    const radios = document.querySelectorAll('input[name="metode"]');
+    const vaBox = document.getElementById('va-options');
+    const vaSelect = document.getElementById('bank_va');
+    const bankInfo = document.getElementById('bank-info');
+    const selectedBank = document.getElementById('selected-bank');
+    const paymentButton = document.getElementById('payment-button');
+    const paymentForm = document.getElementById('payment-form');
 
     const bankNames = {
-
         bca: 'BCA',
-
         bni: 'BNI',
-
         bri: 'BRI',
-
         mandiri: 'Bank Mandiri',
-
         cimb: 'CIMB Niaga',
-
         permata: 'PermataBank',
-
         bsi: 'Bank Syariah Indonesia',
-
         danamon: 'Bank Danamon'
-
     };
-
-
-    const bankCodes = {
-
-        bca: '014',
-
-        bni: '009',
-
-        bri: '002',
-
-        mandiri: '008',
-
-        cimb: '022',
-
-        permata: '013',
-
-        bsi: '451',
-
-        danamon: '011'
-
-    };
-
-
-    /* =========================
-       UBAH METODE PEMBAYARAN
-    ========================= */
 
     function togglePayment() {
 
-        const selected =
-            document.querySelector(
-                'input[name="metode"]:checked'
-            );
+        const selected = document.querySelector(
+            'input[name="metode"]:checked'
+        );
 
-        const method =
-            selected
-                ? selected.value
-                : '';
+        const method = selected ? selected.value : '';
 
+        // Atur pilihan Virtual Account
+        if (method === 'virtual_account') {
 
-        /* =========================
-           VIRTUAL ACCOUNT
-        ========================= */
+            vaBox.style.display = 'block';
+            vaSelect.disabled = false;
+            vaSelect.required = true;
 
-        vaBox.style.display =
-            method === 'virtual_account'
-                ? 'block'
-                : 'none';
+            if (vaSelect.value) {
+                selectedBank.textContent = bankNames[vaSelect.value] || '';
+                bankInfo.style.display = 'block';
+            } else {
+                bankInfo.style.display = 'none';
+            }
 
-        vaSelect.disabled =
-            method !== 'virtual_account';
-
-        vaSelect.required =
-            method === 'virtual_account';
-
-
-        /* =========================
-           KARTU
-        ========================= */
-
-        cardBox.style.display =
-            method === 'card'
-                ? 'block'
-                : 'none';
-
-        cardSelect.disabled =
-            method !== 'card';
-
-        cardSelect.required =
-            method === 'card';
-
-
-        /* =========================
-           QRIS
-        ========================= */
-
-        qrisBox.style.display =
-            method === 'qr'
-                ? 'block'
-                : 'none';
-
-
-        /* =========================
-           RESET PILIHAN
-        ========================= */
-
-        if (method !== 'virtual_account') {
-
-            vaSelect.value = '';
-
-            vaDetail.style.display = 'none';
-
-            vaBankName.innerText = '-';
-
-            vaNumber.innerText = '-';
+            paymentButton.disabled = !vaSelect.value;
 
         }
 
+        // Atur pilihan QRIS
+        else if (method === 'qr') {
 
-        if (method !== 'card') {
+            vaBox.style.display = 'none';
+            vaSelect.disabled = true;
+            vaSelect.required = false;
 
-            cardSelect.value = '';
+            bankInfo.style.display = 'none';
+
+            paymentButton.disabled = false;
 
         }
 
+        // Atur pilihan Saldo EVChargeHub
+        else if (method === 'saldo') {
 
-        /* =========================
-           TOMBOL
-        ========================= */
+            vaBox.style.display = 'none';
+            vaSelect.disabled = true;
+            vaSelect.required = false;
 
-        paymentButton.disabled =
-            method === '';
+            bankInfo.style.display = 'none';
 
+            // Aktifkan tombol pembayaran
+            paymentButton.disabled = false;
+        }
+
+        // Belum memilih metode
+        else {
+
+            vaBox.style.display = 'none';
+            vaSelect.disabled = true;
+            vaSelect.required = false;
+
+            bankInfo.style.display = 'none';
+
+            paymentButton.disabled = true;
+
+        }
     }
 
-
-    /* =========================
-       EVENT RADIO
-    ========================= */
-
     radios.forEach(function (radio) {
-
-        radio.addEventListener(
-            'change',
-            togglePayment
-        );
-
+        radio.addEventListener('change', togglePayment);
     });
 
+    vaSelect.addEventListener('change', togglePayment);
 
-    /* =========================
-       PILIH BANK VA
-    ========================= */
+    paymentForm.addEventListener('submit', function (event) {
 
-    vaSelect.addEventListener(
-        'change',
-        function () {
-
-            const bank =
-                this.value;
-
-
-            if (!bank) {
-
-                vaDetail.style.display =
-                    'none';
-
-                vaBankName.innerText =
-                    '-';
-
-                vaNumber.innerText =
-                    '-';
-
-                return;
-
-            }
-
-
-            const bankCode =
-                bankCodes[bank];
-
-
-            const sessionId =
-                String(
-                    {{ $session->id_session }}
-                ).padStart(6, '0');
-
-
-            /*
-             * Nomor VA simulasi.
-             *
-             * Format:
-             * 8808 + kode bank + ID sesi
-             */
-
-            const va =
-                '8808' +
-                bankCode +
-                sessionId;
-
-
-            vaBankName.innerText =
-                bankNames[bank];
-
-
-            vaNumber.innerText =
-                va;
-
-
-            vaDetail.style.display =
-                'block';
-
-        }
-    );
-
-
-    /* =========================
-       SUBMIT FORM
-    ========================= */
-
-    document
-        .getElementById('payment-form')
-        .addEventListener(
-            'submit',
-            function (event) {
-
-                const selected =
-                    document.querySelector(
-                        'input[name="metode"]:checked'
-                    );
-
-
-                /* =========================
-                   CEK METODE
-                ========================= */
-
-                if (!selected) {
-
-                    event.preventDefault();
-
-                    alert(
-                        'Silakan pilih metode pembayaran terlebih dahulu.'
-                    );
-
-                    return;
-
-                }
-
-
-                /* =========================
-                   VALIDASI VIRTUAL ACCOUNT
-                ========================= */
-
-                if (
-                    selected.value === 'virtual_account'
-                    &&
-                    !vaSelect.value
-                ) {
-
-                    event.preventDefault();
-
-                    alert(
-                        'Silakan pilih bank terlebih dahulu.'
-                    );
-
-                    vaSelect.focus();
-
-                    return;
-
-                }
-
-
-                /* =========================
-                   VALIDASI KARTU
-                ========================= */
-
-                if (
-                    selected.value === 'card'
-                    &&
-                    !cardSelect.value
-                ) {
-
-                    event.preventDefault();
-
-                    alert(
-                        'Silakan pilih jenis kartu terlebih dahulu.'
-                    );
-
-                    cardSelect.focus();
-
-                    return;
-
-                }
-
-
-                /* =========================
-                   PROSES
-                ========================= */
-
-                paymentButton.disabled =
-                    true;
-
-                paymentButton.innerText =
-                    '⏳ Memproses Pembayaran...';
-
-            }
+        const selected = document.querySelector(
+            'input[name="metode"]:checked'
         );
 
+        if (!selected) {
+            event.preventDefault();
+            alert('Silakan pilih metode pembayaran.');
+            return;
+        }
 
-    /* =========================
-       JALANKAN SAAT HALAMAN DIBUKA
-    ========================= */
+        if (
+            selected.value === 'virtual_account' &&
+            !vaSelect.value
+        ) {
+            event.preventDefault();
+            alert('Silakan pilih bank terlebih dahulu.');
+            vaSelect.focus();
+            return;
+        }
+
+        if (
+            selected.value !== 'virtual_account' &&
+            selected.value !== 'qr' &&
+            selected.value !== 'saldo'
+        ) {
+            event.preventDefault();
+            alert('Metode pembayaran tidak valid.');
+            return;
+        }
+
+        paymentButton.disabled = true;
+        paymentButton.textContent = '⏳ Memproses Pembayaran...';
+    });
 
     togglePayment();
 
 });
-
-
-/* =========================
-   COPY NOMOR VA
-========================= */
-
-function copyVA() {
-
-    const number =
-        document.getElementById(
-            'va-number'
-        ).innerText;
-
-
-    if (
-        !number ||
-        number === '-'
-    ) {
-
-        alert(
-            'Nomor Virtual Account belum tersedia.'
-        );
-
-        return;
-
-    }
-
-
-    if (
-        navigator.clipboard &&
-        window.isSecureContext
-    ) {
-
-        navigator.clipboard
-            .writeText(number)
-            .then(function () {
-
-                alert(
-                    'Nomor Virtual Account berhasil disalin.'
-                );
-
-            })
-            .catch(function () {
-
-                alert(
-                    'Nomor Virtual Account: ' +
-                    number
-                );
-
-            });
-
-    } else {
-
-        alert(
-            'Nomor Virtual Account: ' +
-            number
-        );
-
-    }
-
-}
-
 </script>
 
-
 </body>
-
 </html>

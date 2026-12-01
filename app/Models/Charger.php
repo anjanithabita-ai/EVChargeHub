@@ -24,7 +24,7 @@ class Charger extends Model
         'status',
     ];
 
-    // Relasi: satu charger berada di satu lokasi
+    // Relasi charger dengan lokasi
     public function location()
     {
         return $this->belongsTo(
@@ -34,7 +34,7 @@ class Charger extends Model
         );
     }
 
-    // Relasi: satu charger dapat memiliki banyak sesi charging
+    // Relasi charger dengan sesi charging
     public function chargingSessions()
     {
         return $this->hasMany(
@@ -43,5 +43,10 @@ class Charger extends Model
             'id_charger'
         );
     }
-}
 
+    // Scope untuk mengambil charger yang tersedia
+    public function scopeAvailable($query)
+    {
+        return $query->where('status', 'tersedia');
+    }
+}

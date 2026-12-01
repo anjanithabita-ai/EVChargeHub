@@ -99,6 +99,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         [AdminController::class, 'index']
     )->name('admin.dashboard');
 
+    Route::get('/admin/payments/refunds', [PaymentController::class, 'adminRefunds'])
+        ->name('admin.payments.refunds');
+
+    Route::post('/admin/payments/{payment}/refund', [PaymentController::class, 'refundByAdmin'])
+        ->name('admin.payments.refund');
+
 });
 
 Route::get('/admin/chargers', [ChargerController::class, 'index'])
@@ -243,6 +249,12 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     )->name('charging.history');
 
 
+    Route::get('/user/wallet', [PaymentController::class, 'wallet'])
+        ->name('user.wallet');
+
+    Route::post('/user/wallet/top-up', [PaymentController::class, 'topUp'])
+        ->name('user.wallet.topup');
+
     // -------------------------------------------------
     // PEMBAYARAN
     // -------------------------------------------------
@@ -297,56 +309,45 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // NOTIFICATIONS
     // -------------------------------------------------
 
-    Route::get('/user/notifications', function () {
+ // Menampilkan semua notifikasi
+    Route::get(
+        '/user/notifications',
+        [NotificationController::class, 'index']
+    )->name('notifications.index');
 
-        $userId = auth()->user()->id_user;
+    // Menandai semua notifikasi sebagai dibaca
+    Route::post(
+        '/user/notifications/read',
+        [NotificationController::class, 'markAsRead']
+    )->name('notifications.read');
 
-        $notifications = Notification::where('user_id', $userId)
-            ->latest()
-            ->get();
-
-        return view(
-            'user.notification.index',
-            compact('notifications')
-        );
-
-    })->name('notifications.index');
-
-
-    // Tandai semua notifikasi sebagai dibaca
-    Route::post('/user/notifications/read', function () {
-
-        Notification::where(
-            'user_id',
-            auth()->user()->id_user
-        )
-        ->where('is_read', false)
-        ->update([
-            'is_read' => true
-        ]);
-
-        return response()->json([
-            'success' => true
-        ]);
-
-    })->name('notifications.read');
-
-
-    // Tandai satu notifikasi sebagai dibaca
+    // Menandai satu notifikasi sebagai dibaca
     Route::post(
         '/user/notifications/{notification}/read',
         [NotificationController::class, 'read']
     )->name('notifications.read.one');
 
-    //Laporan charger rusak
-    Route::get('/user/charger-reports', [ChargerReportController::class, 'index'])
-    ->name('charger-reports.index');
+        // -------------------------------------------------
+    // PELAPORAN CHARGER USER
+    // -------------------------------------------------
 
-    Route::get('/user/charger-reports/create', [ChargerReportController::class, 'create'])
-        ->name('charger-reports.create');
+    // Menampilkan daftar laporan milik pengguna
+    Route::get(
+        '/user/charger-reports',
+        [ChargerReportController::class, 'index']
+    )->name('charger-reports.index');
 
-    Route::post('/user/charger-reports', [ChargerReportController::class, 'store'])
-        ->name('charger-reports.store');
+    // Menampilkan form laporan charger
+    Route::get(
+        '/user/charger-reports/create',
+        [ChargerReportController::class, 'create']
+    )->name('charger-reports.create');
+
+    // Menyimpan laporan charger
+    Route::post(
+        '/user/charger-reports',
+        [ChargerReportController::class, 'store']
+    )->name('charger-reports.store');
 
 });
 

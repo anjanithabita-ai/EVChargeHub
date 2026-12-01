@@ -18,6 +18,7 @@ return new class extends Migration
 
             $table->enum('metode', [
                 'ewallet',
+                'virtual_account',
                 'card',
                 'qr',
                 'saldo'

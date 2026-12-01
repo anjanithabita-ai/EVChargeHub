@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -111,7 +110,19 @@
             font-weight: bold;
         }
 
-        .menu-icon {
+
+        /* Dropdown menu Charging */
+        .menu-group { margin: 4px 12px; }
+        .menu-group > summary { list-style: none; cursor: pointer; }
+        .menu-group > summary::-webkit-details-marker { display: none; }
+        .menu-group > summary.menu-item { margin: 0; width: 100%; box-sizing: border-box; }
+        .menu-group > summary .menu-chevron { margin-left: auto; font-size: 12px; transition: transform .2s ease; }
+        .menu-group[open] > summary .menu-chevron { transform: rotate(180deg); }
+        .menu-group .submenu { margin: 4px 0 8px 42px; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.28); }
+        .menu-group .submenu-item { display: block; padding: 10px 12px; margin: 2px 0; border-radius: 7px; color: rgba(255,255,255,.88); text-decoration: none; font-size: 13px; transition: background .2s ease; }
+        .menu-group .submenu-item:hover, .menu-group .submenu-item.active { background: rgba(255,255,255,.13); color: #fff; }
+
+.menu-icon {
             width: 30px;
             min-width: 30px;
             height: 30px;
@@ -410,20 +421,146 @@
             color: #82908c !important;
         }
 
+        /* =========================
+        PAGINATION RINCIAN CHARGER
+        ========================= */
         .report-card-footer {
-            padding: 16px 20px;
+            padding: 18px 22px;
             border-top: 1px solid #edf0ef;
-        }
-
-        .report-card-footer nav p {
-            margin-bottom: 0;
+            background: #fff;
         }
 
         .report-card-footer nav {
             display: flex;
-            justify-content: space-between;
+            align-items: center;
+            justify-content: center;
             flex-wrap: wrap;
-            gap: 10px;
+            gap: 8px;
+        }
+
+        .report-card-footer nav p {
+            margin: 0;
+            font-size: 12px;
+            color: #82908c;
+        }
+
+        .report-card-footer nav a,
+        .report-card-footer nav span[aria-current="page"] > span,
+        .report-card-footer nav span[aria-disabled="true"] > span {
+            min-width: 36px;
+            height: 36px;
+            padding: 0 11px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #dce5e2;
+            border-radius: 8px;
+            background: #fff;
+            color: #006b59;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all .2s ease;
+        }
+
+        .report-card-footer nav a:hover {
+            background: #e8f5f1;
+            border-color: #006b59;
+            color: #005747;
+        }
+
+        .report-card-footer nav span[aria-current="page"] > span {
+            background: #006b59;
+            border-color: #006b59;
+            color: #fff;
+        }
+
+        .report-card-footer nav span[aria-disabled="true"] > span {
+            background: #f5f7f7;
+            color: #b5bfbc;
+            cursor: not-allowed;
+        }
+
+        .report-card-footer nav svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .report-card-footer nav > div {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        @media (max-width: 600px) {
+            .report-card-footer {
+                padding: 14px;
+            }
+
+            .report-card-footer nav {
+                justify-content: center;
+            }
+
+            .report-card-footer nav a,
+            .report-card-footer nav span[aria-current="page"] > span,
+            .report-card-footer nav span[aria-disabled="true"] > span {
+                min-width: 34px;
+                height: 34px;
+                padding: 0 9px;
+            }
+        }
+
+
+        /* =========================
+           RINCIAN SESI PER CHARGER
+        ========================= */
+        .detail-section {
+            margin-top: 24px;
+        }
+
+        .detail-session-time {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .detail-session-time strong {
+            color: #263b36;
+            font-size: 12px;
+        }
+
+        .detail-session-time span {
+            color: #82908c;
+            font-size: 11px;
+        }
+
+        .detail-muted {
+            color: #82908c;
+            font-size: 12px;
+        }
+
+        .detail-duration {
+            white-space: nowrap;
+            font-weight: 600;
+            color: #42514d;
+        }
+
+        .detail-status-selesai {
+            color: #16865d;
+            background: #e8f7ef;
+        }
+
+        .detail-status-berlangsung {
+            color: #d17b00;
+            background: #fff4df;
+        }
+
+        .detail-status-dibatalkan,
+        .detail-status-gagal {
+            color: #c43e3e;
+            background: #fdecec;
         }
 
         /* =========================
@@ -570,26 +707,34 @@
             Charging Station
         </a>
 
-        <a href="{{ route('operator.chargers') }}" class="menu-item">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"
-                        stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-            </span>
-            Charger
-        </a>
 
-        <a href="{{ route('operator.charger-status') }}" class="menu-item">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="8" stroke-width="2"/>
-                    <path d="M12 8v4l3 2"
-                        stroke-width="2" stroke-linecap="round"/>
-                </svg>
-            </span>
-            Monitoring Charging
-        </a>
+        <details class="menu-group" {{ request()->routeIs('operator.chargers', 'operator.charger-status') ? 'open' : '' }}>
+            <summary class="menu-item {{ request()->routeIs('operator.chargers', 'operator.charger-status') ? 'active' : '' }}">
+                <span class="menu-icon">
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"
+                            stroke-width="2"
+                            stroke-linejoin="round"/>
+                    </svg>
+                </span>
+
+                <span class="menu-label">Charging</span>
+                <span class="menu-chevron">⌄</span>
+            </summary>
+
+            <div class="submenu">
+                <a href="{{ route('operator.chargers') }}"
+                class="submenu-item {{ request()->routeIs('operator.chargers') ? 'active' : '' }}">
+                    Data Charger
+                </a>
+
+                <a href="{{ route('operator.charger-status') }}"
+                class="submenu-item {{ request()->routeIs('operator.charger-status') ? 'active' : '' }}">
+                    Monitoring Charging
+                </a>
+            </div>
+        </details>
+
 
         <a href="{{ route('operator.sessions') }}" class="menu-item">
             <span class="menu-icon">
@@ -701,6 +846,14 @@
                 </p>
             </div>
 
+            {{-- <form method="GET" action="{{ route('operator.report') }}" style="display:flex;gap:10px;flex-wrap:wrap;align-items:end;background:#fff;padding:16px;border-radius:12px;margin:18px 0;">
+                <label>Periode<br><select name="period" style="padding:10px;border:1px solid #d1d5db;border-radius:7px;"><option value="all" @selected(($period ?? 'all')==='all')>Semua waktu</option><option value="daily" @selected(($period ?? '')==='daily')>Harian</option><option value="weekly" @selected(($period ?? '')==='weekly')>Mingguan</option><option value="monthly" @selected(($period ?? '')==='monthly')>Bulanan</option></select></label>
+                <label>Dari tanggal<br><input type="date" name="from" value="{{ $from ?? '' }}" style="padding:10px;border:1px solid #d1d5db;border-radius:7px;"></label>
+                <label>Sampai tanggal<br><input type="date" name="to" value="{{ $to ?? '' }}" style="padding:10px;border:1px solid #d1d5db;border-radius:7px;"></label>
+                <button type="submit" style="padding:10px 16px;border:0;border-radius:7px;background:#087f5b;color:white;">Tampilkan Laporan</button>
+                <a href="{{ route('operator.report') }}" style="padding:10px 8px;">Reset</a>
+            </form> --}}
+
             <!-- KARTU RINGKASAN -->
             <div class="report-stats">
 
@@ -722,6 +875,14 @@
                     <div class="report-stat-number">
                         {{ number_format($totalSesiSelesai ?? 0) }}
                     </div>
+                </div>
+
+                <div class="report-stat-card">
+                    <div class="report-stat-top">
+                        <span class="report-stat-label">Jumlah Pengguna</span>
+                        <div class="report-stat-icon">👤</div>
+                    </div>
+                    <div class="report-stat-number">{{ number_format($totalPengguna ?? 0) }}</div>
                 </div>
 
                 <div class="report-stat-card">
@@ -832,6 +993,107 @@
                 @if(isset($summary) && is_callable([$summary, 'links']))
                     <div class="report-card-footer">
                         {{ $summary->links() }}
+                    </div>
+                @endif
+
+            </div>
+
+            <!-- RINCIAN TANGGAL DAN JAM PENGGUNAAN PER CHARGER -->
+            <div class="report-card detail-section">
+
+                <div class="report-card-header">
+                    <h3>Rincian Penggunaan per Charger</h3>
+                    <p>Menampilkan setiap sesi charging beserta tanggal, jam mulai, jam selesai, durasi, energi, dan biaya.</p>
+                </div>
+
+                <div class="report-table-wrapper">
+                    <table class="report-table">
+                        <thead>
+                            <tr>
+                                <th>Kode Charger</th>
+                                <th>Lokasi</th>
+                                <th>Pengemudi</th>
+                                <th>Tanggal Penggunaan</th>
+                                <th>Jam Mulai</th>
+                                <th>Jam Selesai</th>
+                                <th>Durasi</th>
+                                <th>Energi</th>
+                                <th>Biaya</th>
+                                <th>Status Sesi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse(($sessionDetails ?? collect()) as $session)
+                                @php
+                                    $sessionStatus = strtolower($session->status ?? '');
+                                    $sessionStatusClass = match ($sessionStatus) {
+                                        'selesai' => 'detail-status-selesai',
+                                        'berlangsung' => 'detail-status-berlangsung',
+                                        'dibatalkan' => 'detail-status-dibatalkan',
+                                        'gagal' => 'detail-status-gagal',
+                                        default => 'report-status-default',
+                                    };
+                                @endphp
+                                <tr>
+                                    <td>
+                                        <span class="report-charger-code">
+                                            {{ $session->charger->kode_perangkat ?? '-' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ $session->charger->location->nama_lokasi ?? '-' }}</td>
+                                    <td>
+                                        <strong>{{ $session->user->nama ?? '-' }}</strong>
+                                        @if($session->vehicle)
+                                            <div class="detail-muted">
+                                                {{ $session->vehicle->merek ?? '' }} {{ $session->vehicle->model ?? '' }}
+                                            </div>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        {{ $session->waktu_mulai ? $session->waktu_mulai->format('d/m/Y') : '-' }}
+                                    </td>
+                                    <td>
+                                        {{ $session->waktu_mulai ? $session->waktu_mulai->format('H:i:s') : '-' }}
+                                    </td>
+                                    <td>
+                                        @if($session->waktu_selesai)
+                                            {{ $session->waktu_selesai->format('d/m/Y H:i:s') }}
+                                        @else
+                                            <span class="detail-muted">Belum selesai</span>
+                                        @endif
+                                    </td>
+                                    <td>
+                                        <span class="detail-duration">
+                                            @if($session->durasi_menit !== null)
+                                                {{ intdiv((int) $session->durasi_menit, 60) > 0 ? intdiv((int) $session->durasi_menit, 60) . ' jam ' : '' }}{{ ((int) $session->durasi_menit % 60) }} menit
+                                            @else
+                                                -
+                                            @endif
+                                        </span>
+                                    </td>
+                                    <td>{{ number_format((float) ($session->energi_kwh ?? 0), 2, ',', '.') }} kWh</td>
+                                    <td>Rp {{ number_format((float) ($session->total_biaya ?? 0), 0, ',', '.') }}</td>
+                                    <td>
+                                        <span class="report-status {{ $sessionStatusClass }}">
+                                            <span class="report-status-dot"></span>
+                                            {{ ucfirst($session->status ?? 'Tidak diketahui') }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="10" class="report-empty">
+                                        Belum ada sesi charging pada periode yang dipilih.
+                                    </td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+
+               @if(isset($sessionDetails) && $sessionDetails->hasPages())
+                    <div class="report-card-footer">
+                        {{ $sessionDetails->onEachSide(1)->links() }}
                     </div>
                 @endif
 

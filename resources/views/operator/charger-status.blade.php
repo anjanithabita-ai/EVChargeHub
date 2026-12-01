@@ -106,7 +106,19 @@
             font-weight: bold;
         }
 
-        .menu-icon {
+
+        /* Dropdown menu Charging */
+        .menu-group { margin: 4px 12px; }
+        .menu-group > summary { list-style: none; cursor: pointer; }
+        .menu-group > summary::-webkit-details-marker { display: none; }
+        .menu-group > summary.menu-item { margin: 0; width: 100%; box-sizing: border-box; }
+        .menu-group > summary .menu-chevron { margin-left: auto; font-size: 12px; transition: transform .2s ease; }
+        .menu-group[open] > summary .menu-chevron { transform: rotate(180deg); }
+        .menu-group .submenu { margin: 4px 0 8px 42px; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.28); }
+        .menu-group .submenu-item { display: block; padding: 10px 12px; margin: 2px 0; border-radius: 7px; color: rgba(255,255,255,.88); text-decoration: none; font-size: 13px; transition: background .2s ease; }
+        .menu-group .submenu-item:hover, .menu-group .submenu-item.active { background: rgba(255,255,255,.13); color: #fff; }
+
+.menu-icon {
             width: 30px;
             min-width: 30px;
             height: 30px;
@@ -626,27 +638,28 @@
             Charging Station
         </a>
 
-        <a href="{{ route('operator.chargers') }}" class="menu-item">
-            <span class="menu-icon">
+        <details class="menu-group" {{ request()->routeIs('operator.chargers', 'operator.charger-status') ? 'open' : '' }}>
+            <summary class="menu-item {{ request()->routeIs('operator.chargers', 'operator.charger-status') ? 'active' : '' }}">
+                <span class="menu-icon">
                 <svg viewBox="0 0 24 24" fill="none">
                     <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"
                         stroke-width="2" stroke-linejoin="round"/>
                 </svg>
             </span>
-            Charger
-        </a>
-
-        <a href="{{ route('operator.charger-status') }}"
-           class="menu-item active">
-            <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <circle cx="12" cy="12" r="8" stroke-width="2"/>
-                    <path d="M12 8v4l3 2"
-                        stroke-width="2" stroke-linecap="round"/>
-                </svg>
-            </span>
-            Monitoring Charging
-        </a>
+                <span class="menu-label">Charging</span>
+                <span class="menu-chevron">⌄</span>
+            </summary>
+            <div class="submenu">
+                <a href="{{ route('operator.chargers') }}"
+                   class="submenu-item {{ request()->routeIs('operator.chargers') ? 'active' : '' }}">
+                    Data Charger
+                </a>
+                <a href="{{ route('operator.charger-status') }}"
+                   class="submenu-item {{ request()->routeIs('operator.charger-status') ? 'active' : '' }}">
+                    Monitoring Charging
+                </a>
+            </div>
+        </details>
 
         <a href="{{ route('operator.sessions') }}" class="menu-item">
             <span class="menu-icon">
@@ -825,6 +838,17 @@
                     <span>{{ $chargers->total() }} charger terdaftar</span>
                 </div>
 
+                <form method="GET" action="{{ route('operator.charger-status') }}" style="display:flex;gap:10px;flex-wrap:wrap;padding:16px 0;">
+                    <input name="search" value="{{ request('search') }}" placeholder="Cari kode charger atau lokasi" style="padding:10px;border:1px solid #d1d5db;border-radius:7px;min-width:220px;">
+                    <select name="status" style="padding:10px;border:1px solid #d1d5db;border-radius:7px;">
+                        <option value="">Semua status</option>
+                        @foreach(['tersedia'=>'Tersedia','digunakan'=>'Digunakan','offline'=>'Offline','rusak'=>'Rusak'] as $value=>$label)
+                            <option value="{{ $value }}" @selected(request('status')===$value)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    <button type="submit" style="padding:10px 16px;border:0;border-radius:7px;background:#087f5b;color:white;">Terapkan</button>
+                    <a href="{{ route('operator.charger-status') }}" style="padding:10px 16px;">Reset</a>
+                </form>
                 @if($chargers->count())
 
                     <div class="table-wrapper">

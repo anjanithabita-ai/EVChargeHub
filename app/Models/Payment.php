@@ -22,6 +22,7 @@ class Payment extends Model
         'status',
         'waktu_pembayaran',
         'referensi_gateway',
+        'created_at',
     ];
 
     protected $casts = [

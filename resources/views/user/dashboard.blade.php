@@ -1873,8 +1873,14 @@
 
         </a>
 
+        <a href="{{ route('user.wallet') }}" class="menu-item">
+            <span class="menu-icon">👛</span>
+            <span>Saldo & Refund</span>
+            <span class="menu-arrow">›</span>
+        </a>
 
-        <a
+
+        {{-- <a
             href="{{ route('notifications.index') }}"
             class="menu-item"
         >
@@ -1933,7 +1939,7 @@
 
             @endif
 
-        </a>
+        </a> --}}
 
         <a href="{{ route('charger-reports.index') }}" class="menu-item">
             <span class="menu-icon">🔧</span>

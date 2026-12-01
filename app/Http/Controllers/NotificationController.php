@@ -3,29 +3,28 @@
 namespace App\Http\Controllers;
 
 use App\Models\Notification;
-use Illuminate\Http\Request;
 
 class NotificationController extends Controller
 {
     /**
-     * Menampilkan halaman notifikasi.
+     * Menampilkan semua notifikasi milik pengguna.
      */
     public function index()
     {
-        $user = auth()->user();
+        $userId = auth()->user()->id_user;
 
-        $notifications = Notification::where('user_id', $user->id_user)
+        $notifications = Notification::where('user_id', $userId)
             ->latest()
             ->get();
 
-        $unreadCount = Notification::where('user_id', $user->id_user)
+        $unreadCount = Notification::where('user_id', $userId)
             ->where('is_read', false)
             ->count();
 
-        return view('user.notifications.index', compact(
-            'notifications',
-            'unreadCount'
-        ));
+        return view(
+            'user.notification.notification',
+            compact('notifications', 'unreadCount')
+        );
     }
 
     /**

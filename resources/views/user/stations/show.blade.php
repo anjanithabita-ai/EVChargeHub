@@ -335,6 +335,15 @@
             margin-bottom: 15px;
         }
 
+        .review-info {
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 10px;
+            color: #64748b;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
         @media (max-width: 700px) {
 
             .availability {
@@ -583,218 +592,7 @@
     </div>
 
 
-    {{-- =========================================
-         4. RATING DAN ULASAN
-    ========================================= --}}
 
-    <div class="review-section">
-
-        <h2>
-            ⭐ Rating & Ulasan
-        </h2>
-
-
-        {{-- RATING RATA-RATA --}}
-
-        @php
-
-            $averageRating = $location->reviews->avg('rating') ?? 0;
-
-            $totalReviews = $location->reviews->count();
-
-        @endphp
-
-
-        <div class="rating-summary">
-
-            <div class="rating-number">
-                {{ number_format($averageRating, 1) }}
-            </div>
-
-
-            <div>
-
-                <div class="stars">
-
-                    @for($i = 1; $i <= 5; $i++)
-
-                        @if($i <= round($averageRating))
-
-                            ⭐
-
-                        @else
-
-                            ☆
-
-                        @endif
-
-                    @endfor
-
-                </div>
-
-
-                <div class="rating-total">
-
-                    {{ $totalReviews }}
-                    ulasan
-
-                </div>
-
-            </div>
-
-        </div>
-
-
-        {{-- FORM RATING --}}
-
-        <div class="review-form">
-
-            <h3>
-                Berikan Rating dan Ulasan
-            </h3>
-
-
-            @if(session('success'))
-
-                <div class="success-message">
-
-                    {{ session('success') }}
-
-                </div>
-
-            @endif
-
-
-            @if($errors->any())
-
-                <div class="error-message">
-
-                    @foreach($errors->all() as $error)
-
-                        <div>
-                            {{ $error }}
-                        </div>
-
-                    @endforeach
-
-                </div>
-
-            @endif
-
-
-            <form
-                action="{{ route('station.reviews.store', $location->id_location) }}"
-                method="POST"
-            >
-
-                @csrf
-
-
-                <label>
-                    Rating
-                </label>
-
-
-                <div class="rating-input">
-
-                    @for($i = 5; $i >= 1; $i--)
-
-                        <input
-                            type="radio"
-                            name="rating"
-                            value="{{ $i }}"
-                            id="star{{ $i }}"
-                            required
-                        >
-
-                        <label
-                            for="star{{ $i }}"
-                        >
-                            ⭐
-                        </label>
-
-                    @endfor
-
-                </div>
-
-
-                <label for="ulasan">
-                    Ulasan
-                </label>
-
-
-                <textarea
-                    name="ulasan"
-                    id="ulasan"
-                    rows="4"
-                    maxlength="1000"
-                    placeholder="Bagaimana pengalaman Anda di charging station ini?"
-                ></textarea>
-
-
-                <button
-                    type="submit"
-                    class="review-button"
-                >
-                    ⭐ Kirim Rating & Ulasan
-                </button>
-
-            </form>
-
-        </div>
-
-
-        {{-- DAFTAR ULASAN --}}
-
-        <div class="review-list">
-
-            <h3>
-                Ulasan Pengguna
-            </h3>
-
-
-        @forelse($location->reviews->sortByDesc('created_at') as $review)
-
-            <div class="review-card">
-
-                <div class="review-header">
-
-                    <strong>
-                        {{ $review->user->nama ?? 'Pengguna' }}
-                    </strong>
-
-                    <span>
-                        {{ str_repeat('★', $review->rating) }}
-                        {{ str_repeat('☆', 5 - $review->rating) }}
-                    </span>
-
-                </div>
-
-                @if($review->ulasan)
-
-                    <p>
-                        {{ $review->ulasan }}
-                    </p>
-
-                @endif
-
-                <small>
-                    {{ $review->created_at
-                        ? $review->created_at->format('d/m/Y H:i')
-                        : '-' }}
-                </small>
-
-            </div>
-
-        @empty
-
-            <div class="empty-review">
-                Belum ada ulasan untuk station ini.
-            </div>
-
-        @endforelse
-
-    </div>
 
 
     {{-- =========================================
