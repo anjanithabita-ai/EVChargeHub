@@ -316,6 +316,15 @@
         @endif
 
 
+        @if($payment->status === 'refund')
+            <div class="info" style="background:#e8f8ef;padding:16px;border-radius:9px;margin-top:15px;color:#0f5132;">
+                <strong>Refund telah masuk ke saldo EVChargeHub.</strong><br>
+                Dana sebesar Rp {{ number_format((float)$payment->jumlah, 0, ',', '.') }}
+                sudah dikreditkan ke dompet Anda dan dapat digunakan untuk pembayaran charging berikutnya.
+                <div style="margin-top:10px;"><a href="{{ route('user.wallet') }}" style="color:#0f5132;font-weight:bold;">Lihat saldo dan riwayat dompet →</a></div>
+            </div>
+        @endif
+
         {{-- ========================================= --}}
         {{-- REFERENSI --}}
         {{-- ========================================= --}}

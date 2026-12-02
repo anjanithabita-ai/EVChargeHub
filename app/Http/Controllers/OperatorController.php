@@ -56,9 +56,20 @@ class OperatorController extends Controller
     }
 
     // Fitur 48: monitoring status charger
-    public function chargerStatus()
+    public function chargerStatus(Request $request)
     {
-        $chargers = Charger::with('location')->orderBy('id_charger')->paginate(10);
+        $query = Charger::with('location')->orderBy('id_charger');
+        if ($request->filled('search')) {
+            $term = $request->search;
+            $query->where(function ($q) use ($term) {
+                $q->where('kode_perangkat', 'like', "%{$term}%")
+                  ->orWhereHas('location', fn ($l) => $l->where('nama_lokasi', 'like', "%{$term}%"));
+            });
+        }
+        if ($request->filled('status') && in_array($request->status, ['tersedia','digunakan','offline','rusak'], true)) {
+            $query->where('status', $request->status);
+        }
+        $chargers = $query->paginate(10)->withQueryString();
         $totals = Charger::selectRaw("
             SUM(status = 'tersedia') as tersedia,
             SUM(status = 'digunakan') as digunakan,
@@ -85,26 +96,47 @@ class OperatorController extends Controller
     }
 
     // Fitur 48: simpan status baru ke database
+
     public function updateChargerStatus(Request $request, Charger $charger)
     {
         $validated = $request->validate([
-            'status' => ['required', Rule::in(['tersedia', 'digunakan', 'offline', 'rusak'])],
+            'status' => [
+                'required',
+                Rule::in([
+                    'tersedia',
+                    'digunakan',
+                    'offline',
+                    'rusak'
+                ])
+            ],
         ]);
 
-        // Jangan izinkan operator menandai charger sedang digunakan
-        // jika tidak ada sesi yang berlangsung.
-        if ($validated['status'] === 'digunakan' &&
-            !$charger->chargingSessions()->where('status', 'berlangsung')->exists()) {
+        // Status digunakan harus memiliki sesi charging aktif
+        if (
+            $validated['status'] === 'digunakan' &&
+            !$charger->chargingSessions()
+                ->where('status', 'berlangsung')
+                ->exists()
+        ) {
             return back()->withErrors([
-                'status' => 'Status "digunakan" hanya dapat dipilih jika ada sesi charging yang berlangsung.'
+                'status' => 'Charger tidak dapat diubah menjadi digunakan karena tidak ada sesi charging yang berlangsung.'
             ])->withInput();
         }
 
-        $charger->update(['status' => $validated['status']]);
+        // Simpan status charger
+        $charger->update([
+            'status' => $validated['status']
+        ]);
 
-        return redirect()->route('operator.charger-status')
-            ->with('success', 'Status charger ' . $charger->kode_perangkat . ' berhasil diperbarui.');
+        return redirect()
+            ->route('operator.charger-status')
+            ->with(
+                'success',
+                'Status charger ' . $charger->kode_perangkat .
+                ' berhasil diperbarui.'
+            );
     }
+
 
     public function sessions()
     {
@@ -126,25 +158,91 @@ class OperatorController extends Controller
     }
 
     // Fitur 51: ringkasan pemakaian per charger
-    public function report()
+    public function report(Request $request)
     {
+        $period = $request->get('period', 'all');
+        $from = $request->get('from');
+        $to = $request->get('to');
+
+        // Filter tanggal diterapkan ke ringkasan dan rincian sesi.
+        $dateFilter = function ($query) use ($period, $from, $to) {
+            if ($from && $to) {
+                return $query->whereBetween('waktu_mulai', [
+                    $from . ' 00:00:00',
+                    $to . ' 23:59:59'
+                ]);
+            }
+
+            if ($from) {
+                return $query->where('waktu_mulai', '>=', $from . ' 00:00:00');
+            }
+
+            if ($to) {
+                return $query->where('waktu_mulai', '<=', $to . ' 23:59:59');
+            }
+
+            if ($period === 'daily') {
+                return $query->whereDate('waktu_mulai', today());
+            }
+
+            if ($period === 'weekly') {
+                return $query->whereBetween('waktu_mulai', [now()->startOfWeek(), now()->endOfWeek()]);
+            }
+
+            if ($period === 'monthly') {
+                return $query->whereBetween('waktu_mulai', [now()->startOfMonth(), now()->endOfMonth()]);
+            }
+
+            return $query;
+        };
+
+        // Ringkasan total penggunaan untuk setiap charger.
         $summary = Charger::with('location')
-            ->withCount('chargingSessions')
-            ->withSum('chargingSessions as total_energi_kwh', 'energi_kwh')
-            ->withSum('chargingSessions as total_biaya', 'total_biaya')
-            ->withCount(['chargingSessions as sesi_selesai' => function ($query) {
+            ->withCount(['chargingSessions' => $dateFilter])
+            ->withSum(['chargingSessions as total_energi_kwh' => $dateFilter], 'energi_kwh')
+            ->withSum(['chargingSessions as total_biaya' => $dateFilter], 'total_biaya')
+            ->withCount(['chargingSessions as sesi_selesai' => function ($query) use ($dateFilter) {
                 $query->where('status', 'selesai');
+                $dateFilter($query);
             }])
             ->orderBy('id_charger')
-            ->paginate(15);
+            ->paginate(15)
+            ->withQueryString();
 
-        $totalSesi = ChargingSession::count();
-        $totalSesiSelesai = ChargingSession::where('status', 'selesai')->count();
-        $totalEnergi = (float) ChargingSession::where('status', 'selesai')->sum('energi_kwh');
-        $totalBiaya = (float) ChargingSession::where('status', 'selesai')->sum('total_biaya');
+        // Rincian setiap sesi: tanggal/jam mulai dan selesai untuk masing-masing charger.
+        $sessionQuery = ChargingSession::with([
+            'charger.location',
+            'user',
+            'vehicle'
+        ]);
+        $dateFilter($sessionQuery);
+        $sessionDetails = $sessionQuery
+            ->orderByDesc('waktu_mulai')
+            ->paginate(20, ['*'], 'detail_page')
+            ->withQueryString();
+
+        // Kartu ringkasan keseluruhan sesuai periode yang dipilih.
+        $base = ChargingSession::query();
+        $dateFilter($base);
+
+        $totalSesi = (clone $base)->count();
+        $totalSesiSelesai = (clone $base)->where('status', 'selesai')->count();
+        $totalPengguna = (clone $base)->distinct('id_user')->count('id_user');
+        $totalEnergi = (float) (clone $base)->where('status', 'selesai')->sum('energi_kwh');
+        $totalBiaya = (float) (clone $base)->where('status', 'selesai')->sum('total_biaya');
 
         return view('operator.report', compact(
-            'summary', 'totalSesi', 'totalSesiSelesai', 'totalEnergi', 'totalBiaya'
+            'summary',
+            'sessionDetails',
+            'totalSesi',
+            'totalSesiSelesai',
+            'totalPengguna',
+            'totalEnergi',
+            'totalBiaya',
+            'period',
+            'from',
+            'to'
         ));
     }
+
 }

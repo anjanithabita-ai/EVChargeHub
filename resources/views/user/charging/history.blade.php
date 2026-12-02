@@ -176,6 +176,21 @@
 
     </div>
 
+    {{-- PESAN BERHASIL --}}
+    @if(session('success'))
+        <div style="background: #dcfce7; color: #166534; padding: 14px; border-radius: 8px; margin-bottom: 18px;">
+            {{ session('success') }}
+        </div>
+    @endif
+
+    {{-- PESAN ERROR --}}
+    @if($errors->any())
+        <div style="background: #fee2e2; color: #991b1b; padding: 14px; border-radius: 8px; margin-bottom: 18px;">
+            @foreach($errors->all() as $error)
+                <p style="margin: 4px 0;">{{ $error }}</p>
+            @endforeach
+        </div>
+    @endif
 
     @forelse($sessions as $session)
 
@@ -328,6 +343,93 @@
                 @endif
 
             </div>
+
+            {{-- FORM RATING DAN ULASAN --}}
+            @if(
+                in_array(
+                    (int) $session->id_session,
+                    $reviewableSessionIds ?? []
+                )
+                && $session->charger
+            )
+
+                <div class="payment">
+
+                    <h3 style="color: #087f5b; margin-bottom: 10px;">
+                        ⭐ Beri Rating dan Ulasan
+                    </h3>
+
+                    <p style="font-size: 13px; color: #64748b;">
+                        Bagikan pengalaman Anda setelah menggunakan station ini.
+                    </p>
+
+                    <form
+                        action="{{ route(
+                            'station.reviews.store',
+                            $session->charger->id_location
+                        ) }}"
+                        method="POST"
+                    >
+
+                        @csrf
+
+                        <div style="margin-bottom: 15px;">
+
+                            <label
+                                for="rating-{{ $session->id_session }}"
+                                style="display: block; font-weight: bold; margin-bottom: 8px;"
+                            >
+                                Rating
+                            </label>
+
+                            <select
+                                name="rating"
+                                id="rating-{{ $session->id_session }}"
+                                required
+                                style="width: 100%; max-width: 300px; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px;"
+                            >
+                                <option value="">Pilih rating</option>
+                                <option value="5">⭐⭐⭐⭐⭐ - Sangat Baik</option>
+                                <option value="4">⭐⭐⭐⭐ - Baik</option>
+                                <option value="3">⭐⭐⭐ - Cukup</option>
+                                <option value="2">⭐⭐ - Kurang</option>
+                                <option value="1">⭐ - Sangat Kurang</option>
+                            </select>
+
+                        </div>
+
+                        <div style="margin-bottom: 15px;">
+
+                            <label
+                                for="ulasan-{{ $session->id_session }}"
+                                style="display: block; font-weight: bold; margin-bottom: 8px;"
+                            >
+                                Ulasan
+                            </label>
+
+                            <textarea
+                                name="ulasan"
+                                id="ulasan-{{ $session->id_session }}"
+                                rows="4"
+                                maxlength="1000"
+                                placeholder="Tuliskan pengalaman Anda menggunakan station ini..."
+                                style="width: 100%; padding: 12px; border: 1px solid #d1d5db; border-radius: 8px; resize: vertical;"
+                            ></textarea>
+
+                        </div>
+
+                        <button
+                            type="submit"
+                            style="background: #07895f; color: white; border: none; padding: 11px 18px; border-radius: 8px; font-weight: bold; cursor: pointer;"
+                        >
+                            Kirim Rating dan Ulasan
+                        </button>
+
+                    </form>
+
+                </div>
+
+            @endif
 
         </div>
 

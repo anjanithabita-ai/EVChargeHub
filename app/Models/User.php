@@ -27,6 +27,7 @@ class User extends Authenticatable
         'foto',
         'role',
         'status_akun',
+        'saldo',
     ];
 
     protected $hidden = [
@@ -39,10 +40,16 @@ class User extends Authenticatable
         return $this->hasMany(Vehicle::class, 'id_user', 'id_user');
     }
 
+    public function walletTransactions()
+    {
+        return $this->hasMany(WalletTransaction::class, 'id_user', 'id_user')->latest();
+    }
+
     protected function casts(): array
     {
         return [
             'password' => 'hashed',
+            'saldo' => 'decimal:2',
         ];
     }
 }

@@ -138,7 +138,19 @@
             font-weight: bold;
         }
 
-        .menu-icon {
+
+        /* Dropdown menu Charging */
+        .menu-group { margin: 4px 12px; }
+        .menu-group > summary { list-style: none; cursor: pointer; }
+        .menu-group > summary::-webkit-details-marker { display: none; }
+        .menu-group > summary.menu-item { margin: 0; width: 100%; box-sizing: border-box; }
+        .menu-group > summary .menu-chevron { margin-left: auto; font-size: 12px; transition: transform .2s ease; }
+        .menu-group[open] > summary .menu-chevron { transform: rotate(180deg); }
+        .menu-group .submenu { margin: 4px 0 8px 42px; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.28); }
+        .menu-group .submenu-item { display: block; padding: 10px 12px; margin: 2px 0; border-radius: 7px; color: rgba(255,255,255,.88); text-decoration: none; font-size: 13px; transition: background .2s ease; }
+        .menu-group .submenu-item:hover, .menu-group .submenu-item.active { background: rgba(255,255,255,.13); color: #fff; }
+
+.menu-icon {
             width: 30px;
             min-width: 30px;
             height: 30px;

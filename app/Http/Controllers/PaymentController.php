@@ -7,6 +7,10 @@ use App\Models\Payment;
 use App\Models\Notification;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use App\Models\WalletTransaction;
+use Illuminate\Support\Str;
+use App\Models\StationReview;
 
 class PaymentController extends Controller
 {
@@ -40,17 +44,44 @@ class PaymentController extends Controller
                 );
             }
 
-            // Jika masih pending
+            // Jika pembayaran masih pending
             if ($session->payment->status === 'pending') {
+
+                // Periksa apakah pembayaran sudah melewati 15 menit
+                $batasWaktu = $session->payment->created_at
+                    ->copy()
+                    ->addMinutes(15);
+
+                if (now()->greaterThanOrEqualTo($batasWaktu)) {
+
+                    $session->payment->update([
+                        'status' => 'gagal',
+                    ]);
+
+                    $this->createNotification(
+                        $session->payment,
+                        'Pembayaran Kadaluarsa',
+                        'Pembayaran untuk sesi charging #' .
+                        $session->payment->id_session .
+                        ' telah melewati batas waktu 15 menit dan dinyatakan gagal.',
+                        'payment'
+                    );
+
+                    return redirect()
+                        ->route('payment.create', $session->id_session)
+                        ->with(
+                            'error',
+                            'Waktu pembayaran 15 menit telah habis. Silakan lakukan pembayaran kembali.'
+                        );
+                }
+
                 return redirect()->route(
                     'payment.waiting',
                     $session->payment->id_payment
                 );
             }
 
-            // Jika gagal:
-            // tetap tampilkan halaman pilih metode
-            // dan payment akan digunakan kembali saat proses.
+            // Jika status gagal, tampilkan halaman pilih metode pembayaran
         }
 
         // Load data transaksi
@@ -62,7 +93,7 @@ class PaymentController extends Controller
 
         return view(
             'user.payment.create',
-            compact('session')
+            compact('session') + ['saldo' => Auth::user()->saldo]
         );
     }
 
@@ -117,7 +148,7 @@ class PaymentController extends Controller
 
         if ($session->payment) {
 
-            // Jika sudah berhasil
+            // Jika pembayaran sudah berhasil
             if ($session->payment->status === 'berhasil') {
                 return redirect()->route(
                     'payment.invoice',
@@ -125,12 +156,37 @@ class PaymentController extends Controller
                 );
             }
 
-            // Jika masih pending
+            // Jika pembayaran masih pending
             if ($session->payment->status === 'pending') {
-                return redirect()->route(
-                    'payment.waiting',
-                    $session->payment->id_payment
-                );
+
+                $batasWaktu = $session->payment->created_at
+                    ->copy()
+                    ->addMinutes(15);
+
+                // Jika sudah kadaluarsa, ubah menjadi gagal
+                if (now()->greaterThanOrEqualTo($batasWaktu)) {
+
+                    $session->payment->update([
+                        'status' => 'gagal',
+                    ]);
+
+                    $this->createNotification(
+                        $session->payment,
+                        'Pembayaran Kadaluarsa',
+                        'Pembayaran untuk sesi charging #' .
+                        $session->payment->id_session .
+                        ' telah melewati batas waktu 15 menit.',
+                        'payment'
+                    );
+
+                } else {
+
+                    // Jika belum kadaluarsa, lanjutkan pembayaran yang ada
+                    return redirect()->route(
+                        'payment.waiting',
+                        $session->payment->id_payment
+                    );
+                }
             }
         }
 
@@ -178,17 +234,7 @@ class PaymentController extends Controller
 
             $bankCode = $bankCodes[$bank];
 
-            /*
-             * Nomor VA simulasi:
-             *
-             * 8808 + kode bank + ID session 6 digit
-             *
-             * Contoh:
-             * 8808 + 014 + 000054
-             *
-             * = 8808014000054
-             */
-
+            // Membuat nomor VA setelah tombol Proses Pembayaran ditekan
             $nomorVA =
                 '8808' .
                 $bankCode .
@@ -199,15 +245,7 @@ class PaymentController extends Controller
                     STR_PAD_LEFT
                 );
 
-            /*
-             * Nomor VA disimpan sementara
-             * di referensi gateway.
-             *
-             * Contoh:
-             *
-             * VA|bca|BCA|8808014000054
-             */
-
+            // Simpan informasi VA ke referensi gateway
             $referensi =
                 'VA|' .
                 $bank .
@@ -257,28 +295,26 @@ class PaymentController extends Controller
         // PAYMENT
         // =====================================================
 
-        /*
-         * Jika sebelumnya ada payment dengan status gagal,
-         * gunakan kembali payment tersebut.
-         *
-         * Ini penting karena id_session pada tabel payments
-         * bersifat UNIQUE.
-         */
-
         if ($session->payment) {
 
+            // Gunakan kembali pembayaran sebelumnya
             $payment = $session->payment;
 
-            $payment->update([
+            // Atur ulang pembayaran dan waktu kedaluwarsa
+            $payment->forceFill([
                 'metode' => $validated['metode'],
                 'jumlah' => $session->total_biaya,
                 'status' => 'pending',
                 'waktu_pembayaran' => null,
                 'referensi_gateway' => $referensi,
+                'created_at' => now(),
             ]);
+
+            $payment->save();
 
         } else {
 
+            // Buat pembayaran baru
             $payment = Payment::create([
                 'id_session' => $session->id_session,
                 'metode' => $validated['metode'],
@@ -286,6 +322,7 @@ class PaymentController extends Controller
                 'status' => 'pending',
                 'waktu_pembayaran' => null,
                 'referensi_gateway' => $referensi,
+                'created_at' => now(),
             ]);
         }
 
@@ -314,10 +351,7 @@ class PaymentController extends Controller
         // Cek pemilik payment
         $this->checkPaymentOwner($payment);
 
-        // =====================================================
-        // JIKA BERHASIL
-        // =====================================================
-
+        // Jika pembayaran sudah berhasil
         if ($payment->status === 'berhasil') {
             return redirect()->route(
                 'payment.invoice',
@@ -325,10 +359,11 @@ class PaymentController extends Controller
             );
         }
 
-        // =====================================================
-        // JIKA GAGAL
-        // =====================================================
+        if ($payment->status === 'refund') {
+            return view('user.payment.status', compact('payment'));
+        }
 
+        // Jika pembayaran sudah gagal
         if ($payment->status === 'gagal') {
 
             return redirect()
@@ -437,6 +472,9 @@ class PaymentController extends Controller
     }
 
 
+
+
+
     // =========================================================
     // 22. SELESAIKAN PEMBAYARAN
     // =========================================================
@@ -446,10 +484,7 @@ class PaymentController extends Controller
         // Cek pemilik
         $this->checkPaymentOwner($payment);
 
-        // =====================================================
-        // SUDAH BERHASIL
-        // =====================================================
-
+        // Jika sudah berhasil
         if ($payment->status === 'berhasil') {
 
             return redirect()->route(
@@ -458,10 +493,7 @@ class PaymentController extends Controller
             );
         }
 
-        // =====================================================
-        // HARUS PENDING
-        // =====================================================
-
+        // Pembayaran harus pending
         if ($payment->status !== 'pending') {
 
             return back()->with(
@@ -508,13 +540,45 @@ class PaymentController extends Controller
         }
 
         // =====================================================
-        // SIMULASI BERHASIL
+        // SIMULASI PEMBAYARAN BERHASIL
         // =====================================================
 
-        $payment->update([
-            'status' => 'berhasil',
-            'waktu_pembayaran' => now(),
-        ]);
+        // Pembayaran saldo dipotong secara atomik agar tidak terjadi saldo minus
+        try {
+            DB::transaction(function () use ($payment) {
+            $payment->loadMissing('session');
+            $user = \App\Models\User::where('id_user', $payment->session->id_user)
+                ->lockForUpdate()->firstOrFail();
+
+            if ($payment->metode === 'saldo') {
+                if ((float) $user->saldo < (float) $payment->jumlah) {
+                    throw new \RuntimeException('Saldo tidak mencukupi.');
+                }
+
+                $user->saldo = (float) $user->saldo - (float) $payment->jumlah;
+                $user->save();
+
+                WalletTransaction::firstOrCreate(
+                    ['reference' => 'PAYMENT-' . $payment->id_payment],
+                    [
+                        'id_user' => $user->id_user,
+                        'type' => 'debit',
+                        'amount' => $payment->jumlah,
+                        'description' => 'Pembayaran charging #' . $payment->id_session,
+                    ]
+                );
+            }
+
+            $payment->update([
+                'status' => 'berhasil',
+                'waktu_pembayaran' => now(),
+            ]);
+            });
+        } catch (\RuntimeException $e) {
+            $payment->update(['status' => 'gagal']);
+            return redirect()->route('payment.create', $payment->id_session)
+                ->with('error', 'Saldo Anda tidak mencukupi untuk pembayaran ini.');
+        }
 
         // =====================================================
         // NOTIFIKASI BERHASIL
@@ -563,7 +627,7 @@ class PaymentController extends Controller
             );
         }
 
-        // Ubah status
+        // Ubah status menjadi gagal
         $payment->update([
             'status' => 'gagal',
         ]);
@@ -600,7 +664,11 @@ class PaymentController extends Controller
         // Cek pemilik
         $this->checkPaymentOwner($payment);
 
-        // Berhasil
+        if ($payment->status === 'refund') {
+            return view('user.payment.status', compact('payment'));
+        }
+
+        // Jika berhasil
         if ($payment->status === 'berhasil') {
 
             return redirect()->route(
@@ -609,8 +677,38 @@ class PaymentController extends Controller
             );
         }
 
-        // Pending
+        // Jika pending, periksa batas waktu
         if ($payment->status === 'pending') {
+
+            $batasWaktu = $payment->created_at
+                ->copy()
+                ->addMinutes(15);
+
+            if (now()->greaterThanOrEqualTo($batasWaktu)) {
+
+                $payment->update([
+                    'status' => 'gagal',
+                ]);
+
+                $this->createNotification(
+                    $payment,
+                    'Pembayaran Kadaluarsa',
+                    'Pembayaran untuk sesi charging #' .
+                    $payment->id_session .
+                    ' telah melewati batas waktu 15 menit.',
+                    'payment'
+                );
+
+                return redirect()
+                    ->route(
+                        'payment.create',
+                        $payment->id_session
+                    )
+                    ->with(
+                        'error',
+                        'Pembayaran sudah kadaluarsa. Silakan pilih metode pembayaran kembali.'
+                    );
+            }
 
             return redirect()->route(
                 'payment.waiting',
@@ -618,7 +716,7 @@ class PaymentController extends Controller
             );
         }
 
-        // Gagal
+        // Jika gagal
         return redirect()
             ->route(
                 'payment.create',
@@ -631,25 +729,27 @@ class PaymentController extends Controller
     }
 
 
+
     // =========================================================
     // 24. INVOICE / STRUK
     // =========================================================
 
     public function invoice(Payment $payment)
     {
-        // Cek pemilik
+        // Cek pemilik payment
         $this->checkPaymentOwner($payment);
 
-        // Harus berhasil
+        // Invoice hanya dapat dibuka jika pembayaran berhasil
         if ($payment->status !== 'berhasil') {
-
-            return back()->with(
-                'error',
-                'Invoice hanya dapat dilihat setelah pembayaran berhasil.'
-            );
+            return redirect()
+                ->route('payment.status', $payment->id_payment)
+                ->with(
+                    'error',
+                    'Invoice hanya tersedia setelah pembayaran berhasil.'
+                );
         }
 
-        // Load relasi
+        // Load data yang dibutuhkan invoice
         $payment->load([
             'session.charger',
             'session.vehicle',
@@ -659,15 +759,135 @@ class PaymentController extends Controller
 
         $session = $payment->session;
 
+        // Cek apakah pengguna sudah memberikan rating
+        // untuk station tempat charging berlangsung
+        $alreadyReviewed = false;
+
+        if ($session && $session->charger) {
+
+            $alreadyReviewed = StationReview::where(
+                'id_location',
+                $session->charger->id_location
+            )
+            ->where(
+                'id_user',
+                Auth::user()->id_user
+            )
+            ->exists();
+
+        }
+
+        // Tampilkan halaman invoice beserta status rating
         return view(
             'user.payment.invoice',
             compact(
                 'payment',
-                'session'
+                'session',
+                'alreadyReviewed'
             )
         );
     }
 
+
+
+    public function adminRefunds()
+    {
+        $payments = Payment::with(['session.user'])
+            ->whereIn('status', ['berhasil', 'refund'])
+            ->latest('created_at')->paginate(20);
+
+        return view('admin.payments.refunds', compact('payments'));
+    }
+
+    public function wallet()
+    {
+        $user = Auth::user();
+        $transactions = WalletTransaction::where('id_user', $user->id_user)
+            ->latest()->paginate(15);
+
+        return view('user.wallet.index', compact('user', 'transactions'));
+    }
+
+    /**
+     * Top up dompet untuk mode demonstrasi/proyek.
+     * Integrasi payment gateway produksi belum tersedia; submit dianggap sukses simulasi.
+     */
+    public function topUp(Request $request)
+    {
+        $validated = $request->validate([
+            'amount' => ['required', 'integer', 'min:10000', 'max:5000000'],
+        ], [
+            'amount.min' => 'Minimal top up adalah Rp10.000.',
+            'amount.max' => 'Maksimal top up adalah Rp5.000.000.',
+        ]);
+
+        DB::transaction(function () use ($validated) {
+            $user = \App\Models\User::where('id_user', Auth::user()->id_user)
+                ->lockForUpdate()->firstOrFail();
+            $amount = (int) $validated['amount'];
+            $reference = 'TOPUP-' . Str::uuid();
+
+            $user->saldo = (float) $user->saldo + $amount;
+            $user->save();
+
+            WalletTransaction::create([
+                'id_user' => $user->id_user,
+                'type' => 'credit',
+                'amount' => $amount,
+                'reference' => $reference,
+                'description' => 'Top up saldo (simulasi pembayaran)',
+            ]);
+        });
+
+        return redirect()->route('user.wallet')
+            ->with('success', 'Top up berhasil (mode simulasi). Saldo Anda telah ditambahkan.');
+    }
+
+    // Refund admin dikreditkan ke dompet pengguna tepat satu kali.
+    public function refundByAdmin(Payment $payment)
+    {
+        DB::transaction(function () use ($payment) {
+            $payment = Payment::whereKey($payment->getKey())->lockForUpdate()->firstOrFail();
+            $payment->loadMissing('session');
+            abort_unless($payment->session, 404);
+
+            if ($payment->status === 'refund') {
+                return;
+            }
+            if ($payment->status !== 'berhasil') {
+                abort(422, 'Hanya pembayaran berhasil yang dapat direfund.');
+            }
+
+            $user = \App\Models\User::where('id_user', $payment->session->id_user)
+                ->lockForUpdate()->firstOrFail();
+
+            $transaction = WalletTransaction::firstOrCreate(
+                ['reference' => 'REFUND-' . $payment->id_payment],
+                [
+                    'id_user' => $user->id_user,
+                    'type' => 'refund',
+                    'amount' => $payment->jumlah,
+                    'description' => 'Refund pembayaran charging #' . $payment->id_session,
+                ]
+            );
+
+            if ($transaction->wasRecentlyCreated) {
+                $user->saldo = (float) $user->saldo + (float) $payment->jumlah;
+                $user->save();
+            }
+
+            $payment->update(['status' => 'refund']);
+            $this->createNotification(
+                $payment,
+                'Refund Berhasil',
+                'Refund sebesar Rp ' . number_format((float) $payment->jumlah, 0, ',', '.') .
+                ' telah masuk ke saldo EVChargeHub Anda.',
+                'payment'
+            );
+        });
+
+        return back()->with('success', 'Refund berhasil dikirim ke saldo pengguna.');
+    }
 
     // =========================================================
     // MEMBUAT NOTIFIKASI
@@ -735,3 +955,4 @@ class PaymentController extends Controller
         }
     }
 }
+

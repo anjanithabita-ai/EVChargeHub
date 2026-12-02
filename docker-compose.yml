@@ -1,0 +1,48 @@
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: evchargehub2_git_app
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - .:/var/www/html
+      - vendor_data:/var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - evchargehub_network
+
+  db:
+    image: mysql:8.0
+    container_name: evchargehub2_git_db
+    restart: unless-stopped
+    command: --default-time-zone=+07:00
+    environment:
+      MYSQL_DATABASE: evchargehub
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?DB_ROOT_PASSWORD belum diatur di file .env}
+    ports:
+      - "3308:3306"
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - 'mysqladmin ping -h localhost -uroot -p"$${MYSQL_ROOT_PASSWORD}"'
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - evchargehub_network
+
+volumes:
+  db_data:
+  vendor_data:
+
+networks:
+  evchargehub_network:
+    driver: bridge

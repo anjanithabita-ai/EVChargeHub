@@ -124,6 +124,96 @@
             text-align: center;
             border-radius: 10px;
         }
+
+        .charger-summary {
+            margin-top: 15px;
+            padding: 15px;
+            background: #f8faf9;
+            border-radius: 9px;
+            border: 1px solid #e5e9e8;
+        }
+
+        .charger-summary-title {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #263b36;
+        }
+
+        .charger-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            margin: 8px 0;
+            font-size: 13px;
+        }
+
+        .charger-summary-row strong {
+            color: #263b36;
+        }
+
+        .station-warning {
+            margin-top: 12px;
+            padding: 12px;
+            background: #fff1f1;
+            color: #b42318;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .station-available {
+            margin-top: 12px;
+            padding: 12px;
+            background: #eaf8ef;
+            color: #16803d;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .station-status {
+            display: inline-block;
+            padding: 6px 11px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .station-status-active {
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .station-status-unavailable {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        .btn-detail-disabled {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 15px;
+            border-radius: 7px;
+            background: #e5e7eb;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                margin: 15px auto;
+                padding: 12px;
+            }
+
+            .header {
+                gap: 10px;
+            }
+
+            .charger-summary-row {
+                font-size: 12px;
+            }
+        }
     </style>
 </head>
 
@@ -173,7 +263,6 @@
                 </select>
 
                 <select name="tipe_konektor">
-
                     <option value="">Semua Konektor</option>
 
                     <option value="CCS2"
@@ -195,7 +284,6 @@
                         {{ request('tipe_konektor') == 'GB/T' ? 'selected' : '' }}>
                         GB/T
                     </option>
-
                 </select>
 
                 <button type="submit">
@@ -215,60 +303,149 @@
     {{-- Daftar Station --}}
     @forelse($locations as $location)
 
-    <div class="station-card">
+        @php
+            $total = $location->chargers->count();
 
-        <h3>{{ $location->nama_lokasi }}</h3>
+            $tersedia = $location->chargers
+                ->where('status', 'tersedia')->count();
 
-        <div class="info">
-            📍 {{ $location->alamat }}
+            $digunakan = $location->chargers
+                ->where('status', 'digunakan')->count();
+
+            $rusak = $location->chargers
+                ->where('status', 'rusak')->count();
+
+            $offline = $location->chargers
+                ->where('status', 'offline')->count();
+        @endphp
+
+        <div class="station-card">
+
+            <h3>{{ $location->nama_station }}</h3>
+
+            <div class="info">
+                <strong>Alamat:</strong>
+                {{ $location->alamat ?? '-' }}
+            </div>
+
+            <div class="info">
+                <strong>Status Station:</strong>
+
+                @if($location->status !== 'aktif')
+                    <span class="station-status station-status-unavailable">
+                        {{ ucfirst($location->status ?? 'Tidak diketahui') }}
+                    </span>
+
+                @elseif($tersedia > 0)
+                    <span class="station-status station-status-active">
+                        Aktif
+                    </span>
+
+                @else
+                    <span class="station-status station-status-unavailable">
+                        Tidak dapat digunakan
+                    </span>
+                @endif
+            </div>
+
+            {{-- Ringkasan Kondisi Charger --}}
+            <div class="charger-summary">
+
+                <div class="charger-summary-title">
+                    Kondisi Charger
+                </div>
+
+                <div class="charger-summary-row">
+                    <span>🟢 Charger Tersedia</span>
+                    <strong>{{ $tersedia }} charger</strong>
+                </div>
+
+                <div class="charger-summary-row">
+                    <span>🟡 Sedang Digunakan</span>
+                    <strong>{{ $digunakan }} charger</strong>
+                </div>
+
+                <div class="charger-summary-row">
+                    <span>🔴 Charger Rusak</span>
+                    <strong>{{ $rusak }} charger</strong>
+                </div>
+
+                <div class="charger-summary-row">
+                    <span>⚪ Charger Offline</span>
+                    <strong>{{ $offline }} charger</strong>
+                </div>
+
+                <div class="charger-summary-row">
+                    <strong>Total Charger</strong>
+                    <strong>{{ $total }} charger</strong>
+                </div>
+
+                {{-- Informasi Ketersediaan --}}
+                @if($location->status !== 'aktif')
+
+                    <div class="station-warning">
+                        <strong>Station tidak dapat digunakan.</strong>
+                        <div>
+                            Status station saat ini:
+                            {{ ucfirst($location->status ?? 'Tidak diketahui') }}.
+                        </div>
+                    </div>
+
+                @elseif($tersedia == 0)
+
+                    <div class="station-warning">
+                        <strong>Charger tidak tersedia.</strong>
+                        <div>
+                            Saat ini tidak ada charger yang bisa digunakan.
+                            Silakan pilih station lainnya.
+                        </div>
+                    </div>
+
+                @elseif($rusak > 0 || $offline > 0)
+
+                    <div class="station-available">
+                        Beberapa charger tidak dapat digunakan.
+                        Masih ada {{ $tersedia }} charger yang tersedia.
+                    </div>
+
+                @else
+
+                    <div class="station-available">
+                        Charger tersedia dan dapat digunakan.
+                    </div>
+
+                @endif
+
+            </div>
+
+            {{-- Tombol Detail --}}
+            @if($location->status === 'aktif' && $tersedia > 0)
+
+                <a
+                    href="{{ route('stations.show', $location->id_location) }}"
+                    class="btn-detail"
+                >
+                    Lihat Detail
+                </a>
+
+            @else
+
+                <span class="btn-detail-disabled">
+                    Charger Tidak Tersedia
+                </span>
+
+            @endif
+
         </div>
 
-        <div class="info">
-            🕐
-            {{ $location->jam_buka ?? '-' }}
-            -
-            {{ $location->jam_tutup ?? '-' }}
+    @empty
+
+        <div class="empty">
+            <h3>Charging Station tidak ditemukan</h3>
+            <p>Coba ubah kata pencarian atau filter.</p>
         </div>
 
-        <div class="info">
-            Status:
-            <span class="status">
-                {{ ucfirst($location->status) }}
-            </span>
-        </div>
-
-        <div class="charger-info">
-
-            <strong>Ketersediaan Charger:</strong>
-
-            @php
-                $total = $location->chargers->count();
-                $tersedia = $location->chargers
-                    ->where('status', 'tersedia')
-                    ->count();
-            @endphp
-
-            {{ $tersedia }} tersedia dari {{ $total }} charger
-
-        </div>
-
-        <a
-            href="{{ route('stations.show', $location->id_location) }}"
-            class="btn-detail"
-        >
-            Lihat Detail
-        </a>
-
-    </div>
-
-@empty
-
-    <div class="empty">
-        <h3>Charging Station tidak ditemukan</h3>
-        <p>Coba ubah kata pencarian atau filter.</p>
-    </div>
-
-@endforelse
+    @endforelse
 
 </div>
 

@@ -2,16 +2,12 @@
 <html lang="id">
 
 <head>
-
     <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <title>Menunggu Pembayaran - EVChargeHub</title>
 
     <style>
-
         * {
             box-sizing: border-box;
         }
@@ -33,7 +29,7 @@
             background: white;
             padding: 35px;
             border-radius: 15px;
-            box-shadow: 0 3px 15px rgba(0, 0, 0, 0.08);
+            box-shadow: 0 3px 15px rgba(0, 0, 0, .08);
             text-align: center;
         }
 
@@ -90,7 +86,7 @@
             letter-spacing: 0;
         }
 
-        /* PAYMENT INFO */
+        /* INFORMASI PEMBAYARAN */
 
         .payment-info {
             text-align: left;
@@ -113,9 +109,10 @@
         .value {
             font-weight: bold;
             text-align: right;
+            overflow-wrap: anywhere;
         }
 
-        /* VA */
+        /* VIRTUAL ACCOUNT */
 
         .va-box {
             margin-top: 25px;
@@ -157,6 +154,7 @@
             font-size: 20px;
             font-weight: bold;
             letter-spacing: 1px;
+            overflow-wrap: anywhere;
         }
 
         .copy-va {
@@ -213,6 +211,7 @@
         .qris img {
             width: 220px;
             height: 220px;
+            max-width: 100%;
             background: white;
             padding: 10px;
             border-radius: 8px;
@@ -225,7 +224,7 @@
             line-height: 1.5;
         }
 
-        /* TOTAL */
+        /* TOTAL PEMBAYARAN */
 
         .total {
             margin-top: 20px;
@@ -256,6 +255,7 @@
             color: #664d03;
             border-radius: 8px;
             font-size: 14px;
+            line-height: 1.5;
         }
 
         .status.expired {
@@ -282,6 +282,7 @@
             text-decoration: none;
             font-family: Arial, sans-serif;
             display: inline-block;
+            text-align: center;
         }
 
         .btn-pay {
@@ -311,18 +312,12 @@
             background: #5c636a;
         }
 
-        .btn-pay:disabled,
-        .btn-fail:disabled {
+        .btn:disabled {
             background: #adb5bd;
             cursor: not-allowed;
         }
 
-        .warning {
-            margin-top: 20px;
-            color: #777;
-            font-size: 13px;
-            line-height: 1.5;
-        }
+        /* SIMULASI */
 
         .simulation {
             margin-top: 20px;
@@ -345,8 +340,14 @@
             margin-bottom: 12px;
         }
 
-        @media (max-width: 600px) {
+        .warning {
+            margin-top: 20px;
+            color: #777;
+            font-size: 13px;
+            line-height: 1.5;
+        }
 
+        @media (max-width: 600px) {
             .container {
                 margin: 20px auto;
                 padding: 15px;
@@ -369,7 +370,8 @@
                 flex-direction: column;
             }
 
-            .btn {
+            .buttons form,
+            .buttons .btn {
                 width: 100%;
             }
 
@@ -383,134 +385,107 @@
                 width: 100%;
             }
 
+            #timer {
+                font-size: 36px;
+            }
         }
-
     </style>
-
 </head>
 
-
 <body>
+
+@php
+    /*
+    |--------------------------------------------------------------------------
+    | Menghitung Sisa Waktu Pembayaran
+    |--------------------------------------------------------------------------
+    | Batas waktu pembayaran adalah 15 menit sejak pembayaran dibuat.
+    */
+
+    $remainingSeconds = $payment->created_at
+        ? max(
+            0,
+            (int) now()->diffInSeconds(
+                $payment->created_at->copy()->addMinutes(15),
+                false
+            )
+        )
+        : 0;
+
+    $bankName = $vaBankName ?? '-';
+    $virtualAccount = $vaNumber ?? '-';
+@endphp
 
 <div class="container">
 
     <div class="card">
 
         {{-- ICON --}}
-        <div class="icon">
-            ⏳
-        </div>
 
+        <div class="icon">⏳</div>
 
-        {{-- JUDUL --}}
-        <h1>
-            Menunggu Pembayaran
-        </h1>
-
+        <h1>Menunggu Pembayaran</h1>
 
         <div class="subtitle">
-
             Silakan selesaikan pembayaran Anda.
             Waktu pembayaran tersedia selama 15 menit.
-
         </div>
 
-
         {{-- TIMER --}}
+
         <div class="timer-box">
 
             <div class="timer-title">
                 Waktu Pembayaran Tersisa
             </div>
 
-            <div id="timer">
-                15:00
-            </div>
+            <div id="timer">15:00</div>
 
         </div>
 
-
         {{-- INFORMASI PEMBAYARAN --}}
+
         <div class="payment-info">
 
             <div class="info">
-
-                <span class="label">
-                    ID Pembayaran
-                </span>
+                <span class="label">ID Pembayaran</span>
 
                 <span class="value">
                     #{{ $payment->id_payment }}
                 </span>
-
             </div>
 
-
             <div class="info">
-
-                <span class="label">
-                    ID Sesi
-                </span>
+                <span class="label">ID Sesi</span>
 
                 <span class="value">
                     #{{ $payment->id_session }}
                 </span>
-
             </div>
 
-
             <div class="info">
-
-                <span class="label">
-                    Metode Pembayaran
-                </span>
+                <span class="label">Metode Pembayaran</span>
 
                 <span class="value">
-
                     @if($payment->metode === 'virtual_account')
-
                         Virtual Account
-
                     @elseif($payment->metode === 'card')
-
                         Kartu Debit / Kredit
-
                     @elseif($payment->metode === 'qr')
-
                         QRIS
-
                     @elseif($payment->metode === 'saldo')
-
                         Saldo
-
                     @else
-
                         {{ strtoupper($payment->metode) }}
-
                     @endif
-
                 </span>
-
             </div>
 
         </div>
 
-
-        {{-- =========================================
-             VIRTUAL ACCOUNT
-        ========================================== --}}
+        {{-- VIRTUAL ACCOUNT --}}
 
         @if($payment->metode === 'virtual_account')
-
-            @php
-
-                $vaData = explode('|', $payment->referensi_gateway ?? '');
-
-                $vaBank = $vaData[2] ?? '-';
-
-                $vaNumber = $vaData[3] ?? '-';
-
-            @endphp
 
             <div class="va-box">
 
@@ -518,76 +493,56 @@
                     Transfer Virtual Account
                 </div>
 
-
                 <div class="va-bank">
-
                     Bank:
-
-                    <strong>
-                        {{ $vaBank }}
-                    </strong>
-
+                    <strong>{{ $bankName }}</strong>
                 </div>
-
 
                 <div class="va-label">
                     Nomor Virtual Account
                 </div>
 
-
                 <div class="va-number">
 
-                    <span id="va-number">
-                        {{ $vaNumber }}
-                    </span>
+                    <span id="va-number">{{ $virtualAccount }}</span>
 
                     <button
                         type="button"
                         onclick="copyVA()"
                         class="copy-va"
+                        id="copy-button"
                     >
                         📋 Salin
                     </button>
 
                 </div>
 
-
                 <div class="va-amount">
 
                     Total Pembayaran:
 
+                    <br>
+
                     <strong>
-                        Rp {{ number_format(
-                            $payment->jumlah,
-                            0,
-                            ',',
-                            '.'
-                        ) }}
+                        Rp {{ number_format((float) $payment->jumlah, 0, ',', '.') }}
                     </strong>
 
                 </div>
 
-
                 <div class="va-warning">
-
-                    ⚠️ Ini merupakan Virtual Account simulasi
-                    untuk sistem EVChargeHub.
+                    ⚠️ Nomor Virtual Account ini merupakan nomor
+                    simulasi untuk kebutuhan pengujian sistem EVChargeHub.
 
                     <br><br>
 
-                    Silakan lakukan pembayaran menggunakan
-                    nomor Virtual Account di atas.
-
+                    Nomor ini belum terhubung dengan bank sungguhan.
                 </div>
 
             </div>
 
         @endif
 
-
-        {{-- =========================================
-             QRIS
-        ========================================== --}}
+        {{-- QRIS --}}
 
         @if($payment->metode === 'qr')
 
@@ -599,28 +554,25 @@
 
                 <img
                     src="https://api.qrserver.com/v1/create-qr-code/?size=250x250&data={{ urlencode('EVChargeHub-Payment-' . $payment->id_payment . '-Rp' . $payment->jumlah) }}"
-                    alt="QRIS EVChargeHub"
+                    alt="QRIS Simulasi EVChargeHub"
                 >
 
                 <div class="qris-text">
-
-                    Scan QR Code menggunakan aplikasi
-                    pembayaran yang mendukung QRIS.
+                    QR Code ini merupakan simulasi untuk pengujian
+                    sistem EVChargeHub.
 
                     <br><br>
 
-                    {{-- QR Code ini merupakan
-                    <strong>QR Code simulasi</strong>
-                    untuk sistem EVChargeHub. --}}
-
+                    QR Code belum terhubung dengan penyedia
+                    pembayaran QRIS sungguhan.
                 </div>
 
             </div>
 
         @endif
 
+        {{-- TOTAL PEMBAYARAN --}}
 
-        {{-- TOTAL --}}
         <div class="total">
 
             <div class="total-label">
@@ -628,40 +580,25 @@
             </div>
 
             <div class="total-price">
-
-                Rp {{ number_format(
-                    $payment->jumlah,
-                    0,
-                    ',',
-                    '.'
-                ) }}
-
+                Rp {{ number_format((float) $payment->jumlah, 0, ',', '.') }}
             </div>
 
         </div>
 
-
         {{-- STATUS --}}
-        <div
-            id="status-message"
-            class="status"
-        >
 
+        <div id="status-message" class="status">
             Menunggu pembayaran...
-
         </div>
 
-
         {{-- BUTTON --}}
+
         <div class="buttons">
 
-            {{-- BERHASIL --}}
+            {{-- SIMULASI BERHASIL --}}
 
             <form
-                action="{{ route(
-                    'payment.complete',
-                    $payment->id_payment
-                ) }}"
+                action="{{ route('payment.complete', $payment->id_payment) }}"
                 method="POST"
                 id="complete-payment-form"
             >
@@ -672,31 +609,23 @@
                     type="submit"
                     class="btn btn-pay"
                     id="pay-button"
+                    {{ $remainingSeconds <= 0 ? 'disabled' : '' }}
                 >
-
                     ✓ Saya Sudah Membayar
-
                 </button>
 
             </form>
 
-
             {{-- KEMBALI --}}
 
             <a
-                href="{{ route(
-                    'charging.monitor',
-                    $payment->id_session
-                ) }}"
+                href="{{ route('charging.monitor', $payment->id_session) }}"
                 class="btn btn-back"
             >
-
                 ← Kembali
-
             </a>
 
         </div>
-
 
         {{-- SIMULASI GAGAL --}}
 
@@ -707,18 +636,12 @@
             </div>
 
             <div class="simulation-text">
-
-                Gunakan tombol di bawah untuk menguji
-                kondisi pembayaran gagal dan notifikasi
-                pembayaran gagal.
-
+                Gunakan tombol di bawah untuk menguji kondisi
+                pembayaran gagal dan notifikasi pembayaran gagal.
             </div>
 
             <form
-                action="{{ route(
-                    'payment.fail',
-                    $payment->id_payment
-                ) }}"
+                action="{{ route('payment.fail', $payment->id_payment) }}"
                 method="POST"
                 id="fail-payment-form"
             >
@@ -729,30 +652,68 @@
                     type="submit"
                     class="btn btn-fail"
                     id="fail-button"
+                    {{ $remainingSeconds <= 0 ? 'disabled' : '' }}
                 >
-
                     ✕ Simulasikan Pembayaran Gagal
-
                 </button>
 
             </form>
 
         </div>
 
-
         <div class="warning">
-
-            Jangan menutup halaman sebelum pembayaran
-            selesai diproses.
-
+            Jangan menutup halaman sebelum pembayaran selesai diproses.
+            Pastikan status pembayaran sudah diperbarui oleh sistem.
         </div>
 
     </div>
 
 </div>
 
-
 <script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    /*
+    |--------------------------------------------------------------------------
+    | ELEMEN HALAMAN
+    |--------------------------------------------------------------------------
+    */
+
+    let remainingSeconds = Math.max(
+        0,
+        Number(@json($remainingSeconds))
+    );
+
+    const timerElement = document.getElementById('timer');
+    const statusMessage = document.getElementById('status-message');
+
+    const payButton = document.getElementById('pay-button');
+    const failButton = document.getElementById('fail-button');
+
+    const completeForm = document.getElementById('complete-payment-form');
+    const failForm = document.getElementById('fail-payment-form');
+
+    let timerInterval = null;
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | NONAKTIFKAN TOMBOL PEMBAYARAN
+    |--------------------------------------------------------------------------
+    */
+
+    function disablePaymentButtons() {
+
+        if (payButton) {
+            payButton.disabled = true;
+        }
+
+        if (failButton) {
+            failButton.disabled = true;
+        }
+
+    }
+
 
     /*
     |--------------------------------------------------------------------------
@@ -760,231 +721,223 @@
     |--------------------------------------------------------------------------
     */
 
-    const remainingFromServer = {{ max(
-        0,
-        (int) now()->diffInSeconds(
-            $payment->created_at->copy()->addMinutes(15),
-            false
-        )
-    ) }};
+    function expirePayment() {
 
-    let remainingSeconds =
-        Math.floor(remainingFromServer);
+        timerElement.textContent = 'Waktu Habis';
 
+        timerElement.classList.add('expired');
 
-    const timerElement =
-        document.getElementById('timer');
+        statusMessage.textContent =
+            'Waktu pembayaran telah habis. Pembayaran tidak dapat diproses lagi. Silakan periksa status transaksi Anda.';
 
-    const statusMessage =
-        document.getElementById('status-message');
+        statusMessage.classList.add('expired');
 
-    const payButton =
-        document.getElementById('pay-button');
+        disablePaymentButtons();
 
-    const failButton =
-        document.getElementById('fail-button');
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
 
-
-    let timer = null;
+    }
 
 
     function updateTimer() {
 
         if (remainingSeconds <= 0) {
-
-            timerElement.textContent =
-                '00:00';
-
-            timerElement.classList.add(
-                'expired'
-            );
-
-
-            if (statusMessage) {
-
-                statusMessage.textContent =
-                    'Waktu pembayaran telah habis. Pembayaran dinyatakan gagal.';
-
-                statusMessage.classList.add(
-                    'expired'
-                );
-
-            }
-
-
-            if (payButton) {
-                payButton.disabled = true;
-            }
-
-
-            if (failButton) {
-                failButton.disabled = true;
-            }
-
-
-            clearInterval(timer);
-
+            expirePayment();
             return;
-
         }
 
-
-        const minutes =
-            Math.floor(
-                remainingSeconds / 60
-            );
-
-
-        const seconds =
-            Math.floor(
-                remainingSeconds % 60
-            );
-
+        const minutes = Math.floor(remainingSeconds / 60);
+        const seconds = remainingSeconds % 60;
 
         timerElement.textContent =
-            String(minutes).padStart(2, '0')
-            + ':'
-            + String(seconds).padStart(2, '0');
-
+            String(minutes).padStart(2, '0') +
+            ':' +
+            String(seconds).padStart(2, '0');
 
         remainingSeconds--;
 
     }
 
 
-    updateTimer();
+    // Jalankan timer saat halaman dibuka.
 
-    timer = setInterval(
-        updateTimer,
-        1000
-    );
+    if (remainingSeconds <= 0) {
+
+        expirePayment();
+
+    } else {
+
+        updateTimer();
+
+        timerInterval = setInterval(updateTimer, 1000);
+
+    }
 
 
     /*
     |--------------------------------------------------------------------------
-    | SALIN NOMOR VA
+    | SALIN NOMOR VIRTUAL ACCOUNT
     |--------------------------------------------------------------------------
     */
 
-    function copyVA() {
+    window.copyVA = function () {
 
-        const number =
-            document.getElementById(
-                'va-number'
-            ).innerText;
+        const numberElement = document.getElementById('va-number');
 
+        if (!numberElement) {
+            return;
+        }
 
-        if (
-            !number ||
-            number === '-'
-        ) {
+        const number = numberElement.textContent.trim();
 
-            alert(
-                'Nomor Virtual Account belum tersedia.'
-            );
+        if (!number || number === '-') {
+
+            alert('Nomor Virtual Account belum tersedia.');
 
             return;
 
         }
 
+        function showCopySuccess() {
 
-        if (
-            navigator.clipboard &&
-            window.isSecureContext
-        ) {
+            const copyButton = document.getElementById('copy-button');
 
-            navigator.clipboard
-                .writeText(number)
+            if (copyButton) {
+
+                copyButton.textContent = '✓ Tersalin';
+
+                setTimeout(function () {
+                    copyButton.textContent = '📋 Salin';
+                }, 2000);
+
+            }
+
+        }
+
+
+        if (navigator.clipboard && window.isSecureContext) {
+
+            navigator.clipboard.writeText(number)
                 .then(function () {
 
-                    alert(
-                        'Nomor Virtual Account berhasil disalin.'
-                    );
+                    showCopySuccess();
 
                 })
                 .catch(function () {
 
-                    alert(
-                        'Nomor Virtual Account: ' +
-                        number
-                    );
+                    alert('Nomor Virtual Account: ' + number);
 
                 });
 
         } else {
 
-            alert(
-                'Nomor Virtual Account: ' +
-                number
-            );
+            const temp = document.createElement('textarea');
+
+            temp.value = number;
+
+            temp.style.position = 'fixed';
+            temp.style.opacity = '0';
+
+            document.body.appendChild(temp);
+
+            temp.select();
+
+            try {
+
+                const copied = document.execCommand('copy');
+
+                if (copied) {
+                    showCopySuccess();
+                } else {
+                    alert('Nomor Virtual Account: ' + number);
+                }
+
+            } catch (error) {
+
+                alert('Nomor Virtual Account: ' + number);
+
+            }
+
+            document.body.removeChild(temp);
 
         }
+
+    };
+
+
+    /*
+    |--------------------------------------------------------------------------
+    | FORM PEMBAYARAN BERHASIL
+    |--------------------------------------------------------------------------
+    */
+
+    if (completeForm) {
+
+        completeForm.addEventListener('submit', function (event) {
+
+            if (remainingSeconds <= 0) {
+
+                event.preventDefault();
+
+                expirePayment();
+
+                alert('Waktu pembayaran telah habis.');
+
+                return;
+
+            }
+
+            if (payButton) {
+
+                payButton.disabled = true;
+
+                payButton.textContent = '⏳ Memproses Pembayaran...';
+
+            }
+
+        });
 
     }
 
 
     /*
     |--------------------------------------------------------------------------
-    | CEGAH DOUBLE SUBMIT
+    | FORM SIMULASI PEMBAYARAN GAGAL
     |--------------------------------------------------------------------------
     */
 
-    const completeForm =
-        document.getElementById(
-            'complete-payment-form'
-        );
-
-
-    if (completeForm) {
-
-        completeForm.addEventListener(
-            'submit',
-            function () {
-
-                if (payButton) {
-
-                    payButton.disabled = true;
-
-                    payButton.innerText =
-                        '⏳ Memproses Pembayaran...';
-
-                }
-
-            }
-        );
-
-    }
-
-
-    const failForm =
-        document.getElementById(
-            'fail-payment-form'
-        );
-
-
     if (failForm) {
 
-        failForm.addEventListener(
-            'submit',
-            function () {
+        failForm.addEventListener('submit', function (event) {
 
-                if (failButton) {
+            if (remainingSeconds <= 0) {
 
-                    failButton.disabled = true;
+                event.preventDefault();
 
-                    failButton.innerText =
-                        '⏳ Memproses...';
+                expirePayment();
 
-                }
+                alert('Waktu pembayaran telah habis.');
+
+                return;
 
             }
-        );
+
+            if (failButton) {
+
+                failButton.disabled = true;
+
+                failButton.textContent = '⏳ Memproses...';
+
+            }
+
+        });
 
     }
 
+});
 </script>
 
-
 </body>
-
 </html>
