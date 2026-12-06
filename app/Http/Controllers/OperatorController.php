@@ -51,8 +51,35 @@ class OperatorController extends Controller
 
     public function chargers()
     {
-        $chargers = Charger::with('location')->orderBy('id_charger')->paginate(10);
+        $chargers = Charger::with('location')->orderByDesc('id_charger')->paginate(10);
         return view('operator.chargers', compact('chargers'));
+    }
+
+    public function createCharger()
+    {
+        $locations = Location::orderBy('nama_lokasi')->get(['id_location', 'nama_lokasi', 'status']);
+        return view('operator.chargers-create', compact('locations'));
+    }
+
+    public function storeCharger(Request $request)
+    {
+        $request->merge([
+            'kode_perangkat' => trim((string) $request->input('kode_perangkat', '')),
+        ]);
+
+        $validated = $request->validate([
+            'id_location' => ['required', 'integer', Rule::exists('locations', 'id_location')],
+            'kode_perangkat' => ['required', 'string', 'max:50', Rule::unique('chargers', 'kode_perangkat')],
+            'tipe_konektor' => ['required', 'string', 'max:30', Rule::in(['CCS2', 'CHAdeMO', 'Type 2', 'GB/T'])],
+            'daya_kw' => ['required', 'numeric', 'gt:0', 'max:9999.99'],
+            'status' => ['required', Rule::in(['tersedia', 'offline', 'rusak'])],
+        ]);
+
+        Charger::create($validated);
+
+        return redirect()
+            ->route('operator.chargers')
+            ->with('success', 'Charger ' . $validated['kode_perangkat'] . ' berhasil ditambahkan.');
     }
 
     // Fitur 48: monitoring status charger
@@ -164,6 +191,27 @@ class OperatorController extends Controller
         $from = $request->get('from');
         $to = $request->get('to');
 
+        $detailSearch = trim((string) $request->get('detail_search', ''));
+        $detailLocation = $request->get('detail_location');
+        $detailCharger = $request->get('detail_charger');
+        $detailStatus = $request->get('detail_status');
+        $detailFrom = $request->get('detail_from');
+        $detailTo = $request->get('detail_to');
+        $detailSort = $request->get('detail_sort', 'desc');
+
+        if (!in_array($detailSort, ['asc', 'desc'], true)) {
+            $detailSort = 'desc';
+        }
+
+        $allowedDetailStatuses = ['selesai', 'berlangsung', 'dibatalkan', 'gagal'];
+        if (!in_array($detailStatus, $allowedDetailStatuses, true)) {
+            $detailStatus = null;
+        }
+
+        $isValidDate = fn (?string $date): bool => is_string($date) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1;
+        $detailFrom = $isValidDate($detailFrom) ? $detailFrom : null;
+        $detailTo = $isValidDate($detailTo) ? $detailTo : null;
+
         // Filter tanggal diterapkan ke ringkasan dan rincian sesi.
         $dateFilter = function ($query) use ($period, $from, $to) {
             if ($from && $to) {
@@ -216,10 +264,56 @@ class OperatorController extends Controller
             'vehicle'
         ]);
         $dateFilter($sessionQuery);
+
+        if ($detailSearch !== '') {
+            $sessionQuery->where(function ($query) use ($detailSearch) {
+                $query->whereHas('user', function ($userQuery) use ($detailSearch) {
+                    $userQuery->where('nama', 'like', "%{$detailSearch}%");
+                })->orWhereHas('charger', function ($chargerQuery) use ($detailSearch) {
+                    $chargerQuery->where('kode_perangkat', 'like', "%{$detailSearch}%")
+                        ->orWhereHas('location', function ($locationQuery) use ($detailSearch) {
+                            $locationQuery->where('nama_lokasi', 'like', "%{$detailSearch}%");
+                        });
+                });
+            });
+        }
+
+        if (filled($detailLocation)) {
+            $sessionQuery->whereHas('charger', function ($chargerQuery) use ($detailLocation) {
+                $chargerQuery->where('id_location', $detailLocation);
+            });
+        }
+
+        if (filled($detailCharger)) {
+            $sessionQuery->where('id_charger', $detailCharger);
+        }
+
+        if ($detailStatus !== null) {
+            $sessionQuery->where('status', $detailStatus);
+        }
+
+        if ($detailFrom !== null) {
+            $sessionQuery->where('waktu_mulai', '>=', $detailFrom . ' 00:00:00');
+        }
+
+        if ($detailTo !== null) {
+            $sessionQuery->where('waktu_mulai', '<=', $detailTo . ' 23:59:59');
+        }
+
+        if ($detailSort === 'asc') {
+            $sessionQuery->orderBy('waktu_mulai')->orderBy('id_session');
+        } else {
+            $sessionQuery->orderByDesc('waktu_mulai')->orderByDesc('id_session');
+        }
+
         $sessionDetails = $sessionQuery
-            ->orderByDesc('waktu_mulai')
             ->paginate(20, ['*'], 'detail_page')
             ->withQueryString();
+
+        $locations = Location::orderBy('nama_lokasi')->get(['id_location', 'nama_lokasi']);
+        $chargersList = Charger::with('location:id_location,nama_lokasi')
+            ->orderBy('kode_perangkat')
+            ->get(['id_charger', 'id_location', 'kode_perangkat']);
 
         // Kartu ringkasan keseluruhan sesuai periode yang dipilih.
         $base = ChargingSession::query();
@@ -234,6 +328,8 @@ class OperatorController extends Controller
         return view('operator.report', compact(
             'summary',
             'sessionDetails',
+            'locations',
+            'chargersList',
             'totalSesi',
             'totalSesiSelesai',
             'totalPengguna',
@@ -241,7 +337,14 @@ class OperatorController extends Controller
             'totalBiaya',
             'period',
             'from',
-            'to'
+            'to',
+            'detailSearch',
+            'detailLocation',
+            'detailCharger',
+            'detailStatus',
+            'detailFrom',
+            'detailTo',
+            'detailSort'
         ));
     }
 

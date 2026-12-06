@@ -12,6 +12,7 @@ use App\Http\Controllers\ResetPasswordController;
 use App\Http\Controllers\VehicleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StationController;
+use App\Http\Controllers\StationManagementController;
 use App\Http\Controllers\ChargingController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\StationReviewController;
@@ -90,25 +91,72 @@ Route::post(
 // ADMIN
 // =====================================================
 
-
 Route::middleware(['auth', 'role:admin'])->group(function () {
 
-
+    // DASHBOARD ADMIN
     Route::get(
         '/admin/dashboard',
         [AdminController::class, 'index']
     )->name('admin.dashboard');
 
-    Route::get('/admin/payments/refunds', [PaymentController::class, 'adminRefunds'])
-        ->name('admin.payments.refunds');
 
-    Route::post('/admin/payments/{payment}/refund', [PaymentController::class, 'refundByAdmin'])
-        ->name('admin.payments.refund');
+    // PEMBAYARAN DAN REFUND
+    Route::get(
+        '/admin/payments/refunds',
+        [PaymentController::class, 'adminRefunds']
+    )->name('admin.payments.refunds');
+
+    Route::post(
+        '/admin/payments/{payment}/refund',
+        [PaymentController::class, 'refundByAdmin']
+    )->name('admin.payments.refund');
+
+
+    // -------------------------------------------------
+    // CRUD CHARGING STATION ADMIN
+    // -------------------------------------------------
+
+    Route::get(
+        '/admin/stations',
+        [StationManagementController::class, 'index']
+    )->name('admin.stations.index');
+
+    Route::get(
+        '/admin/stations/create',
+        [StationManagementController::class, 'create']
+    )->name('admin.stations.create');
+
+    Route::post(
+        '/admin/stations',
+        [StationManagementController::class, 'store']
+    )->name('admin.stations.store');
+
+    Route::get(
+        '/admin/stations/{station}/edit',
+        [StationManagementController::class, 'edit']
+    )->name('admin.stations.edit');
+
+    Route::put(
+        '/admin/stations/{station}',
+        [StationManagementController::class, 'update']
+    )->name('admin.stations.update');
+
+    Route::delete(
+        '/admin/stations/{station}',
+        [StationManagementController::class, 'destroy']
+    )->name('admin.stations.destroy');
+
+
+    // -------------------------------------------------
+    // DAFTAR CHARGER ADMIN
+    // -------------------------------------------------
+
+    Route::get(
+        '/admin/chargers',
+        [ChargerController::class, 'index']
+    )->name('admin.chargers.index');
 
 });
-
-Route::get('/admin/chargers', [ChargerController::class, 'index'])
-    ->name('admin.chargers.index');
 
 
 // =====================================================
@@ -190,7 +238,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 
 
     // -------------------------------------------------
-    // CHARGING STATION
+    // CHARGING STATION USER
     // -------------------------------------------------
 
     Route::get(
@@ -249,11 +297,20 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     )->name('charging.history');
 
 
-    Route::get('/user/wallet', [PaymentController::class, 'wallet'])
-        ->name('user.wallet');
+    // -------------------------------------------------
+    // WALLET
+    // -------------------------------------------------
 
-    Route::post('/user/wallet/top-up', [PaymentController::class, 'topUp'])
-        ->name('user.wallet.topup');
+    Route::get(
+        '/user/wallet',
+        [PaymentController::class, 'wallet']
+    )->name('user.wallet');
+
+    Route::post(
+        '/user/wallet/top-up',
+        [PaymentController::class, 'topUp']
+    )->name('user.wallet.topup');
+
 
     // -------------------------------------------------
     // PEMBAYARAN
@@ -309,7 +366,7 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     // NOTIFICATIONS
     // -------------------------------------------------
 
- // Menampilkan semua notifikasi
+    // Menampilkan semua notifikasi
     Route::get(
         '/user/notifications',
         [NotificationController::class, 'index']
@@ -327,7 +384,8 @@ Route::middleware(['auth', 'role:user'])->group(function () {
         [NotificationController::class, 'read']
     )->name('notifications.read.one');
 
-        // -------------------------------------------------
+
+    // -------------------------------------------------
     // PELAPORAN CHARGER USER
     // -------------------------------------------------
 
@@ -355,24 +413,11 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 // =====================================================
 // OPERATOR
 // =====================================================
-// PENTING:
-// Group Operator berada DI LUAR group role:user.
-// Jadi middleware hanya:
-// auth
-// role:operator
 
 Route::middleware(['auth', 'role:operator'])->group(function () {
 
     // -------------------------------------------------
-    // 48. LOGIN OPERATOR
-    // -------------------------------------------------
-    // Login Operator menggunakan sistem login yang sama.
-    // AuthController akan mengarahkan role operator
-    // ke operator.dashboard.
-
-
-    // -------------------------------------------------
-    // 49. KELOLA PROFIL OPERATOR
+    // KELOLA PROFIL OPERATOR
     // -------------------------------------------------
 
     Route::get(
@@ -397,7 +442,7 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 
 
     // -------------------------------------------------
-    // 50. LIHAT CHARGING STATION
+    // DAFTAR CHARGING STATION OPERATOR
     // -------------------------------------------------
 
     Route::get(
@@ -407,7 +452,37 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 
 
     // -------------------------------------------------
-    // 51. LIHAT DATA CHARGER
+    // CRUD CHARGING STATION OPERATOR
+    // -------------------------------------------------
+
+    Route::get(
+        '/operator/stations/create',
+        [StationManagementController::class, 'create']
+    )->name('operator.stations.create');
+
+    Route::post(
+        '/operator/stations',
+        [StationManagementController::class, 'store']
+    )->name('operator.stations.store');
+
+    Route::get(
+        '/operator/stations/{station}/edit',
+        [StationManagementController::class, 'edit']
+    )->name('operator.stations.edit');
+
+    Route::put(
+        '/operator/stations/{station}',
+        [StationManagementController::class, 'update']
+    )->name('operator.stations.update');
+
+    Route::delete(
+        '/operator/stations/{station}',
+        [StationManagementController::class, 'destroy']
+    )->name('operator.stations.destroy');
+
+
+    // -------------------------------------------------
+    // DAFTAR CHARGER OPERATOR
     // -------------------------------------------------
 
     Route::get(
@@ -415,9 +490,19 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
         [OperatorController::class, 'chargers']
     )->name('operator.chargers');
 
-    
+    Route::get(
+        '/operator/chargers/create',
+        [OperatorController::class, 'createCharger']
+    )->name('operator.chargers.create');
+
+    Route::post(
+        '/operator/chargers',
+        [OperatorController::class, 'storeCharger']
+    )->name('operator.chargers.store');
+
+
     // -------------------------------------------------
-    // 52. MONITOR STATUS CHARGER
+    // MONITOR STATUS CHARGER
     // -------------------------------------------------
 
     Route::get(
@@ -427,7 +512,7 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 
 
     // -------------------------------------------------
-    // 54. UPDATE STATUS CHARGER
+    // UPDATE STATUS CHARGER
     // -------------------------------------------------
 
     Route::patch(
@@ -437,7 +522,7 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 
 
     // -------------------------------------------------
-    // 53. MONITOR SESI CHARGING
+    // MONITOR SESI CHARGING
     // -------------------------------------------------
 
     Route::get(
@@ -447,7 +532,7 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 
 
     // -------------------------------------------------
-    // 56. LIHAT RIWAYAT SESI CHARGING
+    // RIWAYAT SESI CHARGING
     // -------------------------------------------------
 
     Route::get(
@@ -457,7 +542,7 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
 
 
     // -------------------------------------------------
-    // 57. LIHAT LAPORAN PENGGUNAAN CHARGER
+    // LAPORAN PENGGUNAAN CHARGER
     // -------------------------------------------------
 
     Route::get(
@@ -465,11 +550,20 @@ Route::middleware(['auth', 'role:operator'])->group(function () {
         [OperatorController::class, 'report']
     )->name('operator.report');
 
-    Route::get('/operator/charger-reports', [OperatorChargerReportController::class, 'index'])
-    ->name('operator.charger-reports.index');
 
-Route::patch('/operator/charger-reports/{report}', [OperatorChargerReportController::class, 'update'])
-    ->name('operator.charger-reports.update');
+    // -------------------------------------------------
+    // LAPORAN CHARGER OPERATOR
+    // -------------------------------------------------
+
+    Route::get(
+        '/operator/charger-reports',
+        [OperatorChargerReportController::class, 'index']
+    )->name('operator.charger-reports.index');
+
+    Route::patch(
+        '/operator/charger-reports/{report}',
+        [OperatorChargerReportController::class, 'update']
+    )->name('operator.charger-reports.update');
 
 });
 

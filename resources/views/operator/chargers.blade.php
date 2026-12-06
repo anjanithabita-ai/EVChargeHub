@@ -301,6 +301,58 @@
             white-space: nowrap;
         }
 
+        .card-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 9px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn-add {
+            background: #006b59;
+            color: white !important;
+        }
+
+        .btn-add:hover {
+            background: #004f42;
+        }
+
+        .alert {
+            margin: 16px 22px 0;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .alert-success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #bbf7d0;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fecaca;
+        }
+
         /* TABLE */
         .table-wrapper {
             overflow-x: auto;
@@ -719,10 +771,28 @@
                         <p>Informasi kode perangkat, station, konektor, daya, dan status.</p>
                     </div>
 
-                    <span class="total-label">
-                        Total: {{ $chargers->total() }} charger
-                    </span>
+                    <div class="card-header-actions">
+                        <span class="total-label">
+                            Total: {{ $chargers->total() }} charger
+                        </span>
+
+                        <a href="{{ route('operator.chargers.create') }}" class="btn-action btn-add">
+                            + Tambah Charger
+                        </a>
+                    </div>
                 </div>
+
+                @if(session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if(session('error'))
+                    <div class="alert alert-error">
+                        {{ session('error') }}
+                    </div>
+                @endif
 
                 @if($chargers->count())
 

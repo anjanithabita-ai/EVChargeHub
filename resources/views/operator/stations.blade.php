@@ -107,19 +107,60 @@
             font-weight: bold;
         }
 
+        /* DROPDOWN MENU CHARGING */
+        .menu-group {
+            margin: 4px 12px;
+        }
 
-        /* Dropdown menu Charging */
-        .menu-group { margin: 4px 12px; }
-        .menu-group > summary { list-style: none; cursor: pointer; }
-        .menu-group > summary::-webkit-details-marker { display: none; }
-        .menu-group > summary.menu-item { margin: 0; width: 100%; box-sizing: border-box; }
-        .menu-group > summary .menu-chevron { margin-left: auto; font-size: 12px; transition: transform .2s ease; }
-        .menu-group[open] > summary .menu-chevron { transform: rotate(180deg); }
-        .menu-group .submenu { margin: 4px 0 8px 42px; padding-left: 12px; border-left: 1px solid rgba(255,255,255,.28); }
-        .menu-group .submenu-item { display: block; padding: 10px 12px; margin: 2px 0; border-radius: 7px; color: rgba(255,255,255,.88); text-decoration: none; font-size: 13px; transition: background .2s ease; }
-        .menu-group .submenu-item:hover, .menu-group .submenu-item.active { background: rgba(255,255,255,.13); color: #fff; }
+        .menu-group > summary {
+            list-style: none;
+            cursor: pointer;
+        }
 
-.menu-icon {
+        .menu-group > summary::-webkit-details-marker {
+            display: none;
+        }
+
+        .menu-group > summary.menu-item {
+            margin: 0;
+            width: 100%;
+            box-sizing: border-box;
+        }
+
+        .menu-group > summary .menu-chevron {
+            margin-left: auto;
+            font-size: 12px;
+            transition: transform .2s ease;
+        }
+
+        .menu-group[open] > summary .menu-chevron {
+            transform: rotate(180deg);
+        }
+
+        .menu-group .submenu {
+            margin: 4px 0 8px 42px;
+            padding-left: 12px;
+            border-left: 1px solid rgba(255,255,255,.28);
+        }
+
+        .menu-group .submenu-item {
+            display: block;
+            padding: 10px 12px;
+            margin: 2px 0;
+            border-radius: 7px;
+            color: rgba(255,255,255,.88);
+            text-decoration: none;
+            font-size: 13px;
+            transition: background .2s ease;
+        }
+
+        .menu-group .submenu-item:hover,
+        .menu-group .submenu-item.active {
+            background: rgba(255,255,255,.13);
+            color: #fff;
+        }
+
+        .menu-icon {
             width: 30px;
             min-width: 30px;
             height: 30px;
@@ -339,6 +380,82 @@
             min-width: 190px;
             max-width: 280px;
             line-height: 1.6;
+        }
+
+        /* ACTION BUTTON */
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            white-space: nowrap;
+        }
+
+        .btn-action {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 8px 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: bold;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: inherit;
+            transition: 0.2s;
+        }
+
+        .btn-add {
+            background: #006b59;
+            color: white !important;
+        }
+
+        .btn-add:hover {
+            background: #004f42;
+        }
+
+        .btn-edit {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-edit:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-delete {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+
+        /* ALERT */
+        .alert {
+            margin: 16px 22px;
+            padding: 13px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        .alert-success {
+            background: #e8f7ef;
+            color: #16865d;
+            border: 1px solid #bce8d0;
+        }
+
+        .alert-error {
+            background: #fff0f0;
+            color: #c62828;
+            border: 1px solid #f5c2c2;
+        }
+
+        .alert ul {
+            padding-left: 20px;
+            margin-top: 5px;
         }
 
         /* STATUS */
@@ -576,19 +693,21 @@
         <details class="menu-group" {{ request()->routeIs('operator.chargers', 'operator.charger-status') ? 'open' : '' }}>
             <summary class="menu-item {{ request()->routeIs('operator.chargers', 'operator.charger-status') ? 'active' : '' }}">
                 <span class="menu-icon">
-                <svg viewBox="0 0 24 24" fill="none">
-                    <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"
-                        stroke-width="2" stroke-linejoin="round"/>
-                </svg>
-            </span>
+                    <svg viewBox="0 0 24 24" fill="none">
+                        <path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"
+                            stroke-width="2" stroke-linejoin="round"/>
+                    </svg>
+                </span>
                 <span class="menu-label">Charging</span>
                 <span class="menu-chevron">⌄</span>
             </summary>
+
             <div class="submenu">
                 <a href="{{ route('operator.chargers') }}"
                    class="submenu-item {{ request()->routeIs('operator.chargers') ? 'active' : '' }}">
                     Data Charger
                 </a>
+
                 <a href="{{ route('operator.charger-status') }}"
                    class="submenu-item {{ request()->routeIs('operator.charger-status') ? 'active' : '' }}">
                     Monitoring Charging
@@ -742,8 +861,42 @@
 
                 <div class="card-header">
                     <h3>Daftar Charging Station</h3>
-                    <span>{{ $stations->total() }} station terdaftar</span>
+
+                    <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
+                        <span>{{ $stations->total() }} station terdaftar</span>
+
+                        <a href="{{ route('operator.stations.create') }}"
+                           class="btn-action btn-add">
+                            + Tambah Station
+                        </a>
+                    </div>
                 </div>
+
+                {{-- NOTIFIKASI BERHASIL --}}
+                @if(session('success'))
+                    <div class="alert alert-success">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                {{-- NOTIFIKASI GAGAL --}}
+                @if(session('error'))
+                    <div class="alert alert-error">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                {{-- NOTIFIKASI VALIDASI --}}
+                @if($errors->any())
+                    <div class="alert alert-error">
+                        <strong>Terjadi kesalahan:</strong>
+                        <ul>
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
 
                 @if($stations->count())
 
@@ -758,6 +911,7 @@
                                     <th>Jam Tutup</th>
                                     <th>Status</th>
                                     <th>Jumlah Charger</th>
+                                    <th>Aksi</th>
                                 </tr>
                             </thead>
 
@@ -794,10 +948,15 @@
                                                     <span class="status-dot"></span>
                                                     Aktif
                                                 </span>
-                                            @elseif($status === 'nonaktif')
+                                            @elseif($status === 'tutup')
                                                 <span class="status status-nonaktif">
                                                     <span class="status-dot"></span>
-                                                    Nonaktif
+                                                    Tutup
+                                                </span>
+                                            @elseif($status === 'maintenance')
+                                                <span class="status status-lain">
+                                                    <span class="status-dot"></span>
+                                                    Maintenance
                                                 </span>
                                             @else
                                                 <span class="status status-lain">
@@ -812,12 +971,39 @@
                                                 {{ $station->chargers->count() }}
                                             </span>
                                         </td>
+
+                                        {{-- TOMBOL AKSI --}}
+                                        <td>
+                                            <div class="action-buttons">
+
+                                                <a href="{{ route('operator.stations.edit', $station->id_location) }}"
+                                                   class="btn-action btn-edit">
+                                                    Edit
+                                                </a>
+
+                                                <form
+                                                    action="{{ route('operator.stations.destroy', $station->id_location) }}"
+                                                    method="POST"
+                                                    onsubmit="return confirm('Yakin ingin menghapus Charging Station ini?')"
+                                                >
+                                                    @csrf
+                                                    @method('DELETE')
+
+                                                    <button type="submit"
+                                                            class="btn-action btn-delete">
+                                                        Hapus
+                                                    </button>
+                                                </form>
+
+                                            </div>
+                                        </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
                     </div>
 
+                    {{-- PAGINATION --}}
                     <div class="pagination-wrapper">
                         {{ $stations->links() }}
                     </div>

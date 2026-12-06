@@ -519,6 +519,124 @@
             margin-top: 24px;
         }
 
+        .detail-header-row {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .detail-count-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 12px;
+            border-radius: 20px;
+            background: #e8f5f1;
+            color: #006b59;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .detail-filter-bar {
+            padding: 16px 22px;
+            background: #f8fbfa;
+            border-bottom: 1px solid #edf0ef;
+        }
+
+        .detail-filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 12px;
+            align-items: end;
+        }
+
+        .detail-filter-field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .detail-filter-field label {
+            font-size: 11px;
+            font-weight: 700;
+            color: #52645e;
+            text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+
+        .detail-filter-field input,
+        .detail-filter-field select {
+            width: 100%;
+            height: 38px;
+            padding: 0 11px;
+            border: 1px solid #d5dfdc;
+            border-radius: 8px;
+            background: #fff;
+            color: #263b36;
+            font-size: 13px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color .15s ease, box-shadow .15s ease;
+        }
+
+        .detail-filter-field input:focus,
+        .detail-filter-field select:focus {
+            border-color: #006b59;
+            box-shadow: 0 0 0 3px rgba(0, 107, 89, 0.12);
+        }
+
+        .detail-filter-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .detail-filter-btn {
+            height: 38px;
+            padding: 0 16px;
+            border: 0;
+            border-radius: 8px;
+            background: #006b59;
+            color: #fff;
+            font-size: 13px;
+            font-weight: 700;
+            font-family: inherit;
+            cursor: pointer;
+            transition: background .15s ease;
+            white-space: nowrap;
+        }
+
+        .detail-filter-btn:hover {
+            background: #005747;
+        }
+
+        .detail-filter-reset {
+            height: 38px;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid #d5dfdc;
+            border-radius: 8px;
+            background: #fff;
+            color: #42514d;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all .15s ease;
+            white-space: nowrap;
+        }
+
+        .detail-filter-reset:hover {
+            border-color: #006b59;
+            color: #006b59;
+            background: #f0f8f5;
+        }
+
         .detail-session-time {
             display: flex;
             flex-direction: column;
@@ -999,12 +1117,137 @@
             </div>
 
             <!-- RINCIAN TANGGAL DAN JAM PENGGUNAAN PER CHARGER -->
-            <div class="report-card detail-section">
+            <div class="report-card detail-section" id="rincian-penggunaan">
 
                 <div class="report-card-header">
-                    <h3>Rincian Penggunaan per Charger</h3>
-                    <p>Menampilkan setiap sesi charging beserta tanggal, jam mulai, jam selesai, durasi, energi, dan biaya.</p>
+                    <div class="detail-header-row">
+                        <div>
+                            <h3>Rincian Penggunaan per Charger</h3>
+                            <p>Menampilkan setiap sesi charging beserta tanggal, jam mulai, jam selesai, durasi, energi, dan biaya.</p>
+                        </div>
+                        @if(isset($sessionDetails))
+                            <span class="detail-count-badge">
+                                {{ number_format($sessionDetails->total()) }} sesi ditemukan
+                            </span>
+                        @endif
+                    </div>
                 </div>
+
+                @php
+                    $hasDetailFilter = ($detailSearch ?? '') !== ''
+                        || filled($detailLocation ?? null)
+                        || filled($detailCharger ?? null)
+                        || filled($detailStatus ?? null)
+                        || filled($detailFrom ?? null)
+                        || filled($detailTo ?? null)
+                        || ($detailSort ?? 'desc') !== 'desc';
+
+                    $resetDetailParams = array_filter([
+                        'period' => ($period ?? 'all') !== 'all' ? $period : null,
+                        'from' => $from ?? null,
+                        'to' => $to ?? null,
+                        'page' => request('page'),
+                    ], fn ($value) => filled($value));
+                @endphp
+
+                <form method="GET" action="{{ route('operator.report') }}#rincian-penggunaan" class="detail-filter-bar">
+                    @if(request()->filled('period'))
+                        <input type="hidden" name="period" value="{{ request('period') }}">
+                    @endif
+                    @if(request()->filled('from'))
+                        <input type="hidden" name="from" value="{{ request('from') }}">
+                    @endif
+                    @if(request()->filled('to'))
+                        <input type="hidden" name="to" value="{{ request('to') }}">
+                    @endif
+                    @if(request()->filled('page'))
+                        <input type="hidden" name="page" value="{{ request('page') }}">
+                    @endif
+
+                    <div class="detail-filter-grid">
+                        <div class="detail-filter-field">
+                            <label for="detail_search">Cari</label>
+                            <input
+                                id="detail_search"
+                                type="text"
+                                name="detail_search"
+                                value="{{ $detailSearch ?? '' }}"
+                                placeholder="Charger, lokasi, pengemudi..."
+                            >
+                        </div>
+
+                        <div class="detail-filter-field">
+                            <label for="detail_location">Lokasi</label>
+                            <select id="detail_location" name="detail_location">
+                                <option value="">Semua Lokasi</option>
+                                @foreach(($locations ?? collect()) as $loc)
+                                    <option value="{{ $loc->id_location }}" @selected((string) ($detailLocation ?? '') === (string) $loc->id_location)>
+                                        {{ $loc->nama_lokasi }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="detail-filter-field">
+                            <label for="detail_charger">Charger</label>
+                            <select id="detail_charger" name="detail_charger">
+                                <option value="">Semua Charger</option>
+                                @foreach(($chargersList ?? collect()) as $chargerOption)
+                                    <option value="{{ $chargerOption->id_charger }}" @selected((string) ($detailCharger ?? '') === (string) $chargerOption->id_charger)>
+                                        {{ $chargerOption->kode_perangkat }} — {{ $chargerOption->location->nama_lokasi ?? '-' }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="detail-filter-field">
+                            <label for="detail_status">Status Sesi</label>
+                            <select id="detail_status" name="detail_status">
+                                <option value="">Semua Status</option>
+                                @foreach(['selesai' => 'Selesai', 'berlangsung' => 'Berlangsung', 'dibatalkan' => 'Dibatalkan', 'gagal' => 'Gagal'] as $statusValue => $statusLabel)
+                                    <option value="{{ $statusValue }}" @selected(($detailStatus ?? '') === $statusValue)>
+                                        {{ $statusLabel }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+
+                        <div class="detail-filter-field">
+                            <label for="detail_from">Dari Tanggal</label>
+                            <input
+                                id="detail_from"
+                                type="date"
+                                name="detail_from"
+                                value="{{ $detailFrom ?? '' }}"
+                            >
+                        </div>
+
+                        <div class="detail-filter-field">
+                            <label for="detail_to">Sampai Tanggal</label>
+                            <input
+                                id="detail_to"
+                                type="date"
+                                name="detail_to"
+                                value="{{ $detailTo ?? '' }}"
+                            >
+                        </div>
+
+                        <div class="detail-filter-field">
+                            <label for="detail_sort">Urutan Tanggal</label>
+                            <select id="detail_sort" name="detail_sort">
+                                <option value="desc" @selected(($detailSort ?? 'desc') === 'desc')>Terbaru ke Terlama</option>
+                                <option value="asc" @selected(($detailSort ?? '') === 'asc')>Terlama ke Terbaru</option>
+                            </select>
+                        </div>
+
+                        <div class="detail-filter-actions">
+                            <button type="submit" class="detail-filter-btn">Terapkan Filter</button>
+                            @if($hasDetailFilter)
+                                <a href="{{ route('operator.report', $resetDetailParams) }}#rincian-penggunaan" class="detail-filter-reset">Reset</a>
+                            @endif
+                        </div>
+                    </div>
+                </form>
 
                 <div class="report-table-wrapper">
                     <table class="report-table">
@@ -1083,7 +1326,7 @@
                             @empty
                                 <tr>
                                     <td colspan="10" class="report-empty">
-                                        Belum ada sesi charging pada periode yang dipilih.
+                                        {{ $hasDetailFilter ? 'Tidak ada sesi charging yang sesuai dengan filter yang dipilih.' : 'Belum ada sesi charging pada periode yang dipilih.' }}
                                     </td>
                                 </tr>
                             @endforelse
@@ -1093,7 +1336,7 @@
 
                @if(isset($sessionDetails) && $sessionDetails->hasPages())
                     <div class="report-card-footer">
-                        {{ $sessionDetails->onEachSide(1)->links() }}
+                        {{ $sessionDetails->fragment('rincian-penggunaan')->onEachSide(1)->links() }}
                     </div>
                 @endif
 
