@@ -6,6 +6,10 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\MonitoringChargingController;
+use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\TariffController;
+use App\Http\Controllers\Admin\PaymentManagementController;
 use App\Http\Controllers\ChargerController;
 use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\ResetPasswordController;
@@ -22,6 +26,7 @@ use App\Http\Controllers\OperatorController;
 use App\Models\Notification;
 use App\Http\Controllers\ChargerReportController;
 use App\Http\Controllers\OperatorChargerReportController;
+
 
 
 // =====================================================
@@ -99,6 +104,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         [AdminController::class, 'index']
     )->name('admin.dashboard');
 
+        // DAFTAR PEMBAYARAN ADMIN
+    Route::get(
+        '/admin/payments',
+        [PaymentManagementController::class, 'index']
+    )->name('admin.payments.index');
+
 
     // PEMBAYARAN DAN REFUND
     Route::get(
@@ -147,14 +158,49 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     )->name('admin.stations.destroy');
 
 
-    // -------------------------------------------------
     // DAFTAR CHARGER ADMIN
-    // -------------------------------------------------
-
     Route::get(
         '/admin/chargers',
         [ChargerController::class, 'index']
     )->name('admin.chargers.index');
+
+
+    // -------------------------------------------------
+    // MONITORING CHARGING ADMIN
+    // -------------------------------------------------
+
+    Route::get(
+        '/admin/monitoring',
+        [MonitoringChargingController::class, 'index']
+    )->name('admin.monitoring.index');
+
+    // -------------------------------------------------
+    // LAPORAN ADMIN
+    // -------------------------------------------------
+
+    Route::get(
+        '/admin/reports',
+        [ReportController::class, 'index']
+    )->name('admin.reports.index');
+
+        // -------------------------------------------------
+    // MANAJEMEN TARIF ADMIN
+    // -------------------------------------------------
+
+    Route::get('/admin/tariffs', [TariffController::class, 'index'])
+        ->name('admin.tariffs.index');
+
+    Route::get('/admin/tariffs/create', [TariffController::class, 'create'])
+        ->name('admin.tariffs.create');
+
+    Route::post('/admin/tariffs', [TariffController::class, 'store'])
+        ->name('admin.tariffs.store');
+
+    Route::get('/admin/tariffs/{id}/edit', [TariffController::class, 'edit'])
+        ->name('admin.tariffs.edit');
+
+    Route::put('/admin/tariffs/{id}', [TariffController::class, 'update'])
+        ->name('admin.tariffs.update');
 
 });
 

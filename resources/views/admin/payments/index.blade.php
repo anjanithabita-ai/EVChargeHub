@@ -124,7 +124,7 @@ tbody tr:hover{background:#fbfdfc}
     <div class="menu-item-disabled"><i>👥</i><span>Kelola Pengguna</span></div>
     <div class="menu-item-disabled"><i>👨‍💼</i><span>Kelola Operator</span></div>
 
-    <a href="{{ route('admin.charging-stations.index') }}" class="menu-item {{ request()->routeIs('admin.charging-stations.*')?'active':'' }}">
+    <a href="{{ route('admin.stations.index') }}" class="menu-item {{ request()->routeIs('admin.stations.*')?'active':'' }}">
         <i>📍</i><span>Charging Station</span>
     </a>
     <a href="{{ route('admin.chargers.index') }}" class="menu-item {{ request()->routeIs('admin.chargers.*')?'active':'' }}">

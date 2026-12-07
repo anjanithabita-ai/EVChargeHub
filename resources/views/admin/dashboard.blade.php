@@ -625,8 +625,8 @@
                 <span>Kelola Operator</span>
             </div>
 
-            <a href="{{ route('admin.charging-stations.index') }}"
-               class="menu-item {{ request()->routeIs('admin.charging-stations.*') ? 'active' : '' }}">
+            <a href="{{ route('admin.stations.index') }}"
+               class="menu-item {{ request()->routeIs('admin.stations.*') ? 'active' : '' }}">
                 <span class="menu-icon">📍</span>
                 <span>Charging Station</span>
             </a>
@@ -870,7 +870,7 @@
                 </div>
 
 
-                <a href="{{ route('admin.charging-stations.index') }}"
+                <a href="{{ route('admin.stations.index') }}"
                    class="quick-card">
 
                     <div class="quick-icon">
