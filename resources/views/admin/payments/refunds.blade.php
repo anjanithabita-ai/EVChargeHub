@@ -1,6 +1,74 @@
-<!DOCTYPE html><html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Refund Pembayaran</title>
-<style>body{font-family:Arial,sans-serif;background:#f4f7f6;margin:0;color:#1f2937}.wrap{max-width:1100px;margin:35px auto;padding:0 18px}.card{background:white;padding:22px;border-radius:12px;box-shadow:0 4px 16px #0001}table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:13px;border-bottom:1px solid #eee;font-size:14px}th{color:#64748b}.btn{background:#07895f;color:white;border:0;padding:9px 13px;border-radius:7px;cursor:pointer}.done{color:#07804f;font-weight:bold}.alert{padding:12px;background:#d1e7dd;color:#0f5132;border-radius:8px;margin-bottom:14px}.table-wrap{overflow-x:auto}</style></head><body><main class="wrap"><h1>Refund Pembayaran</h1><p>Refund diproses ke saldo dompet pengguna secara otomatis.</p>
-@if(session('success'))<div class="alert">{{ session('success') }}</div>@endif
-<section class="card"><div class="table-wrap"><table><thead><tr><th>ID</th><th>Pengguna</th><th>Sesi</th><th>Jumlah</th><th>Status</th><th>Aksi</th></tr></thead><tbody>
-@forelse($payments as $payment)<tr><td>#{{ $payment->id_payment }}</td><td>{{ $payment->session?->user?->nama ?? 'Pengguna' }}</td><td>#{{ $payment->id_session }}</td><td>Rp {{ number_format((float)$payment->jumlah,0,',','.') }}</td><td>{{ ucfirst($payment->status) }}</td><td>@if($payment->status === 'berhasil')<form method="POST" action="{{ route('admin.payments.refund',$payment->id_payment) }}" onsubmit="return confirm('Kirim refund ke saldo pengguna?')">@csrf<button class="btn">Proses Refund</button></form>@else<span class="done">✓ Sudah direfund</span>@endif</td></tr>@empty<tr><td colspan="6">Belum ada pembayaran yang dapat direfund.</td></tr>@endforelse
-</tbody></table></div>{{ $payments->links() }}</section></main></body></html>
+@extends('layouts.admin')
+
+@section('title', 'Proses Refund Saldo Pengguna')
+@section('page-title', 'Refund ke Saldo Pengguna')
+@section('page-subtitle', 'Proses pengembalian dana pembayaran berhasil ke saldo dompet pengguna')
+
+@section('content')
+    @if(session('success'))
+        <div class="alert alert-success">{{ session('success') }}</div>
+    @endif
+    @if(session('error'))
+        <div class="alert alert-error">{{ session('error') }}</div>
+    @endif
+
+    <div class="card">
+        <div class="card-header">
+            <div>
+                <h3>Daftar Pembayaran untuk Refund Saldo</h3>
+                <p>Refund yang diproses pada halaman ini akan langsung dikreditkan ke saldo dompet pengguna.</p>
+            </div>
+            <a href="{{ route('admin.payments.index') }}" class="btn-secondary-ev">← Kelola Pembayaran &amp; Duplikat</a>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Pengguna</th>
+                        <th>Sesi</th>
+                        <th>Jumlah</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($payments as $payment)
+                        <tr>
+                            <td><strong>#{{ $payment->id_payment }}</strong></td>
+                            <td>{{ $payment->session?->user?->nama ?? 'Pengguna' }}</td>
+                            <td>#{{ $payment->id_session }}</td>
+                            <td><strong>Rp {{ number_format((float) $payment->jumlah, 0, ',', '.') }}</strong></td>
+                            <td>
+                                <span class="badge-ev {{ $payment->status === 'refund' ? 'badge-purple' : 'badge-green' }}">
+                                    {{ ucfirst($payment->status) }}
+                                </span>
+                            </td>
+                            <td>
+                                @if($payment->status === 'berhasil')
+                                    <form method="POST" action="{{ route('admin.payments.refund', $payment->id_payment) }}" onsubmit="return confirm('Kirim refund ke saldo pengguna?')">
+                                        @csrf
+                                        <button type="submit" class="btn-primary-ev" style="height:34px;padding:0 12px;">Proses Refund</button>
+                                    </form>
+                                @else
+                                    <span class="badge-ev badge-gray">✓ Sudah direfund</span>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" style="text-align:center;padding:34px;color:#82908c;">Belum ada pembayaran yang dapat direfund.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($payments->hasPages())
+            <div class="pagination-box">
+                {{ $payments->links() }}
+            </div>
+        @endif
+    </div>
+@endsection

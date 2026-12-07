@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\Admin\AdminPanelController;
 use App\Http\Controllers\Admin\MonitoringChargingController;
 use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\TariffController;
@@ -164,6 +165,28 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
         [ChargerController::class, 'index']
     )->name('admin.chargers.index');
 
+    // MONITOR & KELOLA STATUS CHARGER ADMIN
+    Route::get(
+        '/admin/charger-status',
+        [AdminPanelController::class, 'chargerStatus']
+    )->name('admin.charger-status.index');
+
+    Route::patch(
+        '/admin/chargers/{charger}/status',
+        [AdminPanelController::class, 'updateChargerStatus']
+    )->name('admin.chargers.status');
+
+    // KELOLA STATUS STATION ADMIN
+    Route::get(
+        '/admin/station-status',
+        [AdminPanelController::class, 'stationStatus']
+    )->name('admin.station-status.index');
+
+    Route::patch(
+        '/admin/stations/{station}/status',
+        [AdminPanelController::class, 'updateStationStatus']
+    )->name('admin.stations.status');
+
 
     // -------------------------------------------------
     // MONITORING CHARGING ADMIN
@@ -201,6 +224,35 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 
     Route::put('/admin/tariffs/{id}', [TariffController::class, 'update'])
         ->name('admin.tariffs.update');
+
+    // -------------------------------------------------
+    // USER, OPERATOR, HAK AKSES, AUDIT LOG, & FEEDBACK
+    // -------------------------------------------------
+
+    Route::get('/admin/users', [AdminPanelController::class, 'users'])
+        ->name('admin.users.index');
+    Route::patch('/admin/users/{user}/status', [AdminPanelController::class, 'toggleUserStatus'])
+        ->name('admin.users.status');
+
+    Route::get('/admin/operators', [AdminPanelController::class, 'operators'])
+        ->name('admin.operators.index');
+    Route::post('/admin/operators', [AdminPanelController::class, 'storeOperator'])
+        ->name('admin.operators.store');
+    Route::patch('/admin/operators/{user}/status', [AdminPanelController::class, 'toggleOperatorStatus'])
+        ->name('admin.operators.status');
+
+    Route::get('/admin/roles', [AdminPanelController::class, 'roles'])
+        ->name('admin.roles.index');
+    Route::patch('/admin/roles/{user}', [AdminPanelController::class, 'updateRole'])
+        ->name('admin.roles.update');
+
+    Route::get('/admin/audit-logs', [AdminPanelController::class, 'auditLogs'])
+        ->name('admin.audit-logs.index');
+
+    Route::get('/admin/reviews', [AdminPanelController::class, 'reviews'])
+        ->name('admin.reviews.index');
+    Route::delete('/admin/reviews/{review}', [AdminPanelController::class, 'destroyReview'])
+        ->name('admin.reviews.destroy');
 
 });
 
