@@ -3,35 +3,53 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class StationReview extends Model
 {
-    protected $table = 'station_reviews';
+    protected $table = 'reviews';
 
     protected $primaryKey = 'id_review';
 
     protected $fillable = [
-        'id_station',
         'id_user',
+        'id_location',
+        'id_session',
         'rating',
-        'ulasan',
+        'komentar',
+        'balasan_admin',
+        'dibalas_pada',
     ];
 
-    public function station()
-    {
-        return $this->belongsTo(
-            Location::class,
-            'id_station',
-            'id_location'
-        );
-    }
+    protected $casts = [
+        'rating' => 'integer',
+        'dibalas_pada' => 'datetime',
+    ];
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(
             User::class,
             'id_user',
             'id_user'
+        );
+    }
+
+    public function location(): BelongsTo
+    {
+        return $this->belongsTo(
+            Location::class,
+            'id_location',
+            'id_location'
+        );
+    }
+
+    public function session(): BelongsTo
+    {
+        return $this->belongsTo(
+            ChargingSession::class,
+            'id_session',
+            'id_session'
         );
     }
 }

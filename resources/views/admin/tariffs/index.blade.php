@@ -19,61 +19,13 @@
             color: #333;
         }
 
-        /* ================= SIDEBAR ================= */
-
-        .sidebar {
-            position: fixed;
-            left: 0;
-            top: 0;
-            width: 250px;
-            height: 100vh;
-            background: #198754;
-            color: white;
-            padding: 25px 18px;
-        }
-
-        .logo {
-            font-size: 22px;
-            font-weight: bold;
-            margin-bottom: 35px;
-            padding-left: 10px;
-        }
-
-        .menu-title {
-            font-size: 11px;
-            text-transform: uppercase;
-            opacity: 0.7;
-            margin: 22px 10px 10px;
-            letter-spacing: 1px;
-        }
-
-        .menu-item {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            padding: 12px 14px;
-            margin-bottom: 5px;
-            color: white;
-            text-decoration: none;
-            border-radius: 8px;
-            font-size: 14px;
-            transition: 0.2s;
-        }
-
-        .menu-item:hover,
-        .menu-item.active {
-            background: rgba(255,255,255,0.18);
-        }
-
-        .menu-icon {
-            width: 22px;
-            text-align: center;
-        }
+@include('admin.partials.sidebar-styles')
 
         /* ================= MAIN ================= */
 
         .main {
             margin-left: 250px;
+            width: calc(100% - 250px);
             min-height: 100vh;
         }
 
@@ -311,113 +263,7 @@
 
     <!-- ================= SIDEBAR ================= -->
 
-    <aside class="sidebar">
-
-        <div class="logo">
-            ⚡ EVChargeHub
-        </div>
-
-        <div class="menu-title">
-            Menu Utama
-        </div>
-
-        <a href="{{ route('admin.dashboard') }}" class="menu-item">
-            <span class="menu-icon">📊</span>
-            <span>Dashboard</span>
-        </a>
-
-        <div class="menu-title">
-            Manajemen
-        </div>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">👥</span>
-            <span>Kelola Pengguna</span>
-        </a>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">🏢</span>
-            <span>Kelola Operator</span>
-        </a>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">📍</span>
-            <span>Charging Station</span>
-        </a>
-
-        <a href="{{ route('admin.chargers.index') }}" class="menu-item">
-            <span class="menu-icon">⚡</span>
-            <span>Kelola Charger</span>
-        </a>
-
-        <div class="menu-title">
-            Operasional
-        </div>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">🔋</span>
-            <span>Monitoring Charging</span>
-        </a>
-
-        <div class="menu-title">
-            Laporan & Transaksi
-        </div>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">📈</span>
-            <span>Laporan</span>
-        </a>
-
-        <a href="#" class="menu-item active">
-            <span class="menu-icon">💰</span>
-            <span>Tarif Charging</span>
-        </a>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">↩️</span>
-            <span>Refund Pembayaran</span>
-        </a>
-
-        <div class="menu-title">
-            Komunikasi
-        </div>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">💬</span>
-            <span>Ulasan & Feedback</span>
-        </a>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">🎁</span>
-            <span>Promosi</span>
-        </a>
-
-        <div class="menu-title">
-            Sistem
-        </div>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">🔐</span>
-            <span>Hak Akses</span>
-        </a>
-
-        <a href="#" class="menu-item">
-            <span class="menu-icon">📋</span>
-            <span>Audit Log</span>
-        </a>
-
-        <form action="{{ route('logout') }}" method="POST" style="margin-top: 10px;">
-            @csrf
-
-            <button type="submit"
-                    class="menu-item"
-                    style="width: 100%; border: none; background: transparent; cursor: pointer; text-align: left;">
-                <span class="menu-icon">🚪</span>
-                <span>Logout</span>
-            </button>
-        </form>
-
-    </aside>
+    @include('admin.partials.sidebar')
 
 
     <!-- ================= MAIN ================= -->

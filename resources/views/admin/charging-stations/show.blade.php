@@ -19,55 +19,11 @@
             color: #263b37;
         }
 
-        .sidebar {
-            position: fixed;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            width: 225px;
-            background: #00695c;
-            color: white;
-            padding: 25px 16px;
-        }
-
-        .brand {
-            font-size: 21px;
-            font-weight: bold;
-            margin: 0 10px 34px;
-        }
-
-        .menu-title {
-            font-size: 11px;
-            color: #b2dfdb;
-            font-weight: bold;
-            margin: 22px 10px 10px;
-            text-transform: uppercase;
-            letter-spacing: .8px;
-        }
-
-        .menu {
-            list-style: none;
-        }
-
-        .menu li {
-            margin: 4px 0;
-        }
-
-        .menu a, .logout {
-            display: block;
-            padding: 11px 12px;
-            border-radius: 8px;
-            color: white;
-            text-decoration: none;
-            font-size: 13px;
-        }
-
-        .menu a:hover, .menu a.active {
-            background: rgba(255,255,255,.16);
-        }
+@include('admin.partials.sidebar-styles')
 
         .main {
-            margin-left: 225px;
+            margin-left: 250px;
+            width: calc(100% - 250px);
             min-height: 100vh;
         }
 
@@ -389,13 +345,16 @@
             }
         }
 
-        @media (max-width: 650px) {
+        @media (max-width: 600px) {
             .sidebar {
-                display: none;
+                position: relative;
+                width: 100%;
+                min-height: auto;
             }
 
             .main {
                 margin-left: 0;
+                width: 100%;
             }
 
             .content {
@@ -419,60 +378,7 @@
 
 <body>
 
-<aside class="sidebar">
-    <div class="brand">⚡ EVChargeHub</div>
-
-    <div class="menu-title">Menu Utama</div>
-    <ul class="menu">
-        <li>
-            <a href="{{ route('admin.dashboard') }}">▦ Dashboard</a>
-        </li>
-    </ul>
-
-    <div class="menu-title">Manajemen</div>
-    <ul class="menu">
-        <li><a href="#">👥 Kelola Pengguna</a></li>
-        <li><a href="#">🧑‍💼 Kelola Operator</a></li>
-        <li>
-            <a class="active"
-               href="{{ route('admin.charging-stations.index') }}">
-                📍 Charging Station
-            </a>
-        </li>
-        <li>
-            <a href="{{ route('admin.chargers.index') }}">⚡ Kelola Charger</a>
-        </li>
-    </ul>
-
-    <div class="menu-title">Operasional</div>
-    <ul class="menu">
-        <li><a href="#">📊 Monitoring Charging</a></li>
-    </ul>
-
-    <div class="menu-title">Laporan & Transaksi</div>
-    <ul class="menu">
-        <li><a href="#">📄 Laporan</a></li>
-        <li>
-            <a href="{{ route('admin.charging-stations.index') }}">
-                💰 Tarif Charging
-            </a>
-        </li>
-        <li><a href="#">↩️ Refund Pembayaran</a></li>
-    </ul>
-
-    <div class="menu-title">Sistem</div>
-    <ul class="menu">
-        <li>
-            <form action="{{ route('logout') }}" method="POST">
-                @csrf
-                <button class="logout" type="submit"
-                        style="width:100%;background:transparent;border:0;text-align:left;cursor:pointer">
-                    🚪 Logout
-                </button>
-            </form>
-        </li>
-    </ul>
-</aside>
+@include('admin.partials.sidebar')
 
 <main class="main">
     <header class="topbar">

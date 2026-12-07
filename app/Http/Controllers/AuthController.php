@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Notification;
-
+use App\Models\AuditLog;
 class AuthController extends Controller
 {
     public function showLogin()
@@ -26,7 +26,17 @@ class AuthController extends Controller
     $request->session()->regenerate();
 
     $user = Auth::user();
-
+    AuditLog::create([
+        'id_user' => $user->id_user,
+        'nama_user' => $user->nama,
+        'role' => $user->role,
+        'aktivitas' => 'Login',
+        'modul' => 'Authentication',
+        'deskripsi' => $user->nama . ' berhasil login ke sistem.',
+        'method' => 'POST',
+        'ip_address' => $request->ip(),
+        'user_agent' => substr((string) $request->userAgent(), 0, 255),
+    ]);
     // Membuat notifikasi awal hanya untuk user yang belum memiliki notifikasi
         if (
             $user->role === 'user' &&
@@ -82,13 +92,35 @@ class AuthController extends Controller
         ])->onlyInput('username');
     }
 
-    public function logout(Request $request)
-    {
-        Auth::logout();
+    
+public function logout(Request $request)
+{
+    $user = Auth::user();
 
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
-
-        return redirect()->route('login');
+    if ($user) {
+        AuditLog::create([
+            'id_user' => $user->id_user,
+            'nama_user' => $user->nama,
+            'role' => $user->role,
+            'aktivitas' => 'Logout',
+            'modul' => 'Authentication',
+            'deskripsi' => $user->nama . ' keluar dari sistem.',
+            'method' => 'POST',
+            'ip_address' => $request->ip(),
+            'user_agent' => substr(
+                (string) $request->userAgent(),
+                0,
+                255
+            ),
+        ]);
     }
+
+    Auth::logout();
+
+    $request->session()->invalidate();
+    $request->session()->regenerateToken();
+
+    return redirect()->route('login');
+}
+
 }

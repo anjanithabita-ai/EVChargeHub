@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Support\Facades\Route;
@@ -7,6 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\ChargerController;
 use App\Http\Controllers\Admin\ChargingStationController;
 use App\Http\Controllers\ForgotPasswordController;
@@ -20,9 +20,10 @@ use App\Http\Controllers\StationReviewController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\OperatorDashboardController;
 use App\Http\Controllers\OperatorController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReviewController;
 
 use App\Models\Notification;
-
 
 /*
 |--------------------------------------------------------------------------
@@ -63,25 +64,17 @@ Route::post('/register', [RegisterController::class, 'register'])
 |--------------------------------------------------------------------------
 */
 
-Route::get(
-    '/forgot-password',
-    [ForgotPasswordController::class, 'showForgotPassword']
-)->name('password.request');
+Route::get('/forgot-password', [ForgotPasswordController::class, 'showForgotPassword'])
+    ->name('password.request');
 
-Route::post(
-    '/forgot-password',
-    [ForgotPasswordController::class, 'sendResetLink']
-)->name('password.email');
+Route::post('/forgot-password', [ForgotPasswordController::class, 'sendResetLink'])
+    ->name('password.email');
 
-Route::get(
-    '/reset-password/{token}',
-    [ResetPasswordController::class, 'showResetPassword']
-)->name('password.reset');
+Route::get('/reset-password/{token}', [ResetPasswordController::class, 'showResetPassword'])
+    ->name('password.reset');
 
-Route::post(
-    '/reset-password',
-    [ResetPasswordController::class, 'resetPassword']
-)->name('password.update');
+Route::post('/reset-password', [ResetPasswordController::class, 'resetPassword'])
+    ->name('password.update');
 
 
 /*
@@ -90,27 +83,69 @@ Route::post(
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:admin'])->group(function () {
+Route::middleware(['auth', 'role:admin', 'audit.log'])->group(function () {
 
-    // Dashboard Admin
-    Route::get(
-        '/admin/dashboard',
-        [AdminController::class, 'index']
-    )->name('admin.dashboard');
+    // DASHBOARD ADMIN
+    Route::get('/admin/dashboard', [AdminController::class, 'index'])
+        ->name('admin.dashboard');
 
-    // Kelola Charger
-    
+
+    // AUDIT LOG
+    Route::get('/admin/audit-logs', [AuditLogController::class, 'index'])
+        ->name('admin.audit-logs.index');
+
+
+    // KELOLA OPERATOR
+    Route::get('/admin/operators', [OperatorController::class, 'index'])
+        ->name('admin.operators.index');
+
+    Route::patch('/admin/operators/{id}/toggle', [OperatorController::class, 'toggleStatus'])
+        ->name('admin.operators.toggle');
+
+
+    // KELOLA CHARGER
     Route::get('/admin/chargers', [ChargerController::class, 'index'])
-    ->name('admin.chargers.index');
+        ->name('admin.chargers.index');
 
-    // Kelola Charging Station
-    Route::resource(
-        '/admin/charging-stations',
-        ChargingStationController::class
-    )
+    Route::get('/admin/chargers/create', [ChargerController::class, 'create'])
+        ->name('admin.chargers.create');
+
+    Route::post('/admin/chargers', [ChargerController::class, 'store'])
+        ->name('admin.chargers.store');
+
+    Route::get('/admin/chargers/{charger}/edit', [ChargerController::class, 'edit'])
+        ->name('admin.chargers.edit');
+
+    Route::put('/admin/chargers/{charger}', [ChargerController::class, 'update'])
+        ->name('admin.chargers.update');
+
+    Route::delete('/admin/chargers/{charger}', [ChargerController::class, 'destroy'])
+        ->name('admin.chargers.destroy');
+
+
+    // KELOLA CHARGING STATION
+    Route::resource('/admin/charging-stations', ChargingStationController::class)
         ->parameters(['charging-stations' => 'station'])
         ->names('admin.charging-stations')
         ->except(['destroy']);
+
+
+    // KELOLA PENGGUNA
+    Route::resource('/admin/users', UserController::class)
+        ->parameters(['users' => 'id'])
+        ->names('admin.users')
+        ->except(['show']);
+
+    Route::patch('/admin/users/{id}/toggle', [UserController::class, 'toggleStatus'])
+        ->name('admin.users.toggle');
+
+
+    // ULASAN & FEEDBACK
+    Route::get('/admin/reviews', [ReviewController::class, 'index'])
+        ->name('admin.reviews.index');
+
+    Route::post('/admin/reviews/{id}/reply', [ReviewController::class, 'reply'])
+        ->name('admin.reviews.reply');
 
 });
 
@@ -121,54 +156,44 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:user'])->group(function () {
+Route::middleware(['auth', 'role:user', 'audit.log'])->group(function () {
 
-    // Dashboard User
+    // DASHBOARD USER
     Route::get('/user/dashboard', function () {
 
         $userId = auth()->user()->id_user;
 
-        // Ambil maksimal 5 notifikasi terbaru
         $notifications = Notification::where('user_id', $userId)
             ->latest()
             ->take(5)
             ->get();
 
-        // Hitung notifikasi yang belum dibaca
         $unreadNotifications = Notification::where('user_id', $userId)
             ->where('is_read', false)
             ->count();
 
-        return view(
-            'user.dashboard',
-            compact('notifications', 'unreadNotifications')
-        );
+        return view('user.dashboard', compact(
+            'notifications',
+            'unreadNotifications'
+        ));
 
     })->name('user.dashboard');
 
 
-    // Kendaraan
-    Route::resource(
-        '/user/vehicles',
-        VehicleController::class
-    )->names('vehicles');
+    // KENDARAAN
+    Route::resource('/user/vehicles', VehicleController::class)
+        ->names('vehicles');
 
 
-    // Profil User
-    Route::get(
-        '/user/profile',
-        [ProfileController::class, 'edit']
-    )->name('profile.edit');
+    // PROFIL USER
+    Route::get('/user/profile', [ProfileController::class, 'edit'])
+        ->name('profile.edit');
 
-    Route::put(
-        '/user/profile',
-        [ProfileController::class, 'update']
-    )->name('profile.update');
+    Route::put('/user/profile', [ProfileController::class, 'update'])
+        ->name('profile.update');
 
-    Route::post(
-        '/user/profile/photo',
-        [ProfileController::class, 'updatePhoto']
-    )->name('profile.photo.update');
+    Route::post('/user/profile/photo', [ProfileController::class, 'updatePhoto'])
+        ->name('profile.photo.update');
 
     Route::get('/profile', function () {
 
@@ -179,105 +204,69 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     })->name('profile');
 
 
-    // Charging Station
-    Route::get(
-        '/user/stations',
-        [StationController::class, 'index']
-    )->name('stations.index');
+    // CHARGING STATION
+    Route::get('/user/stations', [StationController::class, 'index'])
+        ->name('stations.index');
 
-    Route::get(
-        '/user/stations/{id}',
-        [StationController::class, 'show']
-    )->name('stations.show');
+    Route::get('/user/stations/{id}', [StationController::class, 'show'])
+        ->name('stations.show');
 
 
-    // Rating & Review Station
-    Route::post(
-        '/user/stations/{id_station}/reviews',
-        [StationReviewController::class, 'store']
-    )->name('station.reviews.store');
+    // RATING & REVIEW STATION
+    Route::post('/user/stations/{id_station}/reviews', [StationReviewController::class, 'store'])
+        ->name('station.reviews.store');
 
 
-    // Charging
-    Route::get(
-        '/user/charging/{charger}/create',
-        [ChargingController::class, 'create']
-    )->name('charging.create');
+    // CHARGING
+    Route::get('/user/charging/{charger}/create', [ChargingController::class, 'create'])
+        ->name('charging.create');
 
-    Route::post(
-        '/user/charging/{charger}/start',
-        [ChargingController::class, 'start']
-    )->name('charging.start');
+    Route::post('/user/charging/{charger}/start', [ChargingController::class, 'start'])
+        ->name('charging.start');
 
-    Route::get(
-        '/user/charging/{session}/monitor',
-        [ChargingController::class, 'monitor']
-    )->name('charging.monitor');
+    Route::get('/user/charging/{session}/monitor', [ChargingController::class, 'monitor'])
+        ->name('charging.monitor');
 
-    Route::post(
-        '/user/charging/{session}/stop',
-        [ChargingController::class, 'stop']
-    )->name('charging.stop');
+    Route::post('/user/charging/{session}/stop', [ChargingController::class, 'stop'])
+        ->name('charging.stop');
 
-    Route::post(
-        '/user/charging/{session}/cancel',
-        [ChargingController::class, 'cancel']
-    )->name('charging.cancel');
+    Route::post('/user/charging/{session}/cancel', [ChargingController::class, 'cancel'])
+        ->name('charging.cancel');
 
-    Route::get(
-        '/user/history',
-        [ChargingController::class, 'history']
-    )->name('charging.history');
+    Route::get('/user/history', [ChargingController::class, 'history'])
+        ->name('charging.history');
 
 
-    // Pembayaran
-    Route::get(
-        '/user/payment/{session}/create',
-        [PaymentController::class, 'create']
-    )->name('payment.create');
+    // PEMBAYARAN
+    Route::get('/user/payment/{session}/create', [PaymentController::class, 'create'])
+        ->name('payment.create');
 
-    Route::post(
-        '/user/payment/{session}/process',
-        [PaymentController::class, 'process']
-    )->name('payment.process');
+    Route::post('/user/payment/{session}/process', [PaymentController::class, 'process'])
+        ->name('payment.process');
 
-    Route::get(
-        '/user/payment/{payment}/verify',
-        [PaymentController::class, 'verify']
-    )->name('payment.verify');
+    Route::get('/user/payment/{payment}/verify', [PaymentController::class, 'verify'])
+        ->name('payment.verify');
 
-    Route::post(
-        '/user/payment/{payment}/confirm',
-        [PaymentController::class, 'confirm']
-    )->name('payment.confirm');
+    Route::post('/user/payment/{payment}/confirm', [PaymentController::class, 'confirm'])
+        ->name('payment.confirm');
 
-    Route::get(
-        '/user/payment/{payment}/status',
-        [PaymentController::class, 'status']
-    )->name('payment.status');
+    Route::get('/user/payment/{payment}/status', [PaymentController::class, 'status'])
+        ->name('payment.status');
 
-    Route::get(
-        '/user/payment/{payment}/waiting',
-        [PaymentController::class, 'waiting']
-    )->name('payment.waiting');
+    Route::get('/user/payment/{payment}/waiting', [PaymentController::class, 'waiting'])
+        ->name('payment.waiting');
 
-    Route::post(
-        '/user/payment/{payment}/fail',
-        [PaymentController::class, 'fail']
-    )->name('payment.fail');
+    Route::post('/user/payment/{payment}/fail', [PaymentController::class, 'fail'])
+        ->name('payment.fail');
 
-    Route::post(
-        '/user/payment/{payment}/complete',
-        [PaymentController::class, 'complete']
-    )->name('payment.complete');
+    Route::post('/user/payment/{payment}/complete', [PaymentController::class, 'complete'])
+        ->name('payment.complete');
 
-    Route::get(
-        '/user/payment/{payment}/invoice',
-        [PaymentController::class, 'invoice']
-    )->name('payment.invoice');
+    Route::get('/user/payment/{payment}/invoice', [PaymentController::class, 'invoice'])
+        ->name('payment.invoice');
 
 
-    // Notifikasi
+    // NOTIFIKASI
     Route::get('/user/notifications', function () {
 
         $userId = auth()->user()->id_user;
@@ -286,21 +275,15 @@ Route::middleware(['auth', 'role:user'])->group(function () {
             ->latest()
             ->get();
 
-        return view(
-            'user.notification.index',
-            compact('notifications')
-        );
+        return view('user.notification.index', compact('notifications'));
 
     })->name('notifications.index');
 
 
-    // Tandai semua notifikasi sebagai dibaca
+    // TANDAI SEMUA NOTIFIKASI SEBAGAI DIBACA
     Route::post('/user/notifications/read', function () {
 
-        Notification::where(
-            'user_id',
-            auth()->user()->id_user
-        )
+        Notification::where('user_id', auth()->user()->id_user)
             ->where('is_read', false)
             ->update(['is_read' => true]);
 
@@ -311,11 +294,9 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     })->name('notifications.read');
 
 
-    // Tandai satu notifikasi sebagai dibaca
-    Route::post(
-        '/user/notifications/{notification}/read',
-        [NotificationController::class, 'read']
-    )->name('notifications.read.one');
+    // TANDAI SATU NOTIFIKASI SEBAGAI DIBACA
+    Route::post('/user/notifications/{notification}/read', [NotificationController::class, 'read'])
+        ->name('notifications.read.one');
 
 });
 
@@ -326,73 +307,53 @@ Route::middleware(['auth', 'role:user'])->group(function () {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:operator'])->group(function () {
+Route::middleware(['auth', 'role:operator', 'audit.log'])->group(function () {
 
-    // Profil Operator
-    Route::get(
-        '/operator/profile',
-        [OperatorController::class, 'profile']
-    )->name('operator.profile');
+    // PROFIL OPERATOR
+    Route::get('/operator/profile', [OperatorController::class, 'profile'])
+        ->name('operator.profile');
 
-    Route::put(
-        '/operator/profile',
-        [OperatorController::class, 'updateProfile']
-    )->name('operator.profile.update');
+    Route::put('/operator/profile', [OperatorController::class, 'updateProfile'])
+        ->name('operator.profile.update');
 
 
-    // Dashboard Operator
-    Route::get(
-        '/operator/dashboard',
-        [OperatorDashboardController::class, 'index']
-    )->name('operator.dashboard');
+    // DASHBOARD OPERATOR
+    Route::get('/operator/dashboard', [OperatorDashboardController::class, 'index'])
+        ->name('operator.dashboard');
 
 
-    // Lihat Charging Station
-    Route::get(
-        '/operator/stations',
-        [OperatorController::class, 'stations']
-    )->name('operator.stations');
+    // LIHAT CHARGING STATION
+    Route::get('/operator/stations', [OperatorController::class, 'stations'])
+        ->name('operator.stations');
 
 
-    // Lihat Data Charger
-    Route::get(
-        '/operator/chargers',
-        [OperatorController::class, 'chargers']
-    )->name('operator.chargers');
+    // LIHAT DATA CHARGER
+    Route::get('/operator/chargers', [OperatorController::class, 'chargers'])
+        ->name('operator.chargers');
 
 
-    // Monitor Status Charger
-    Route::get(
-        '/operator/charger-status',
-        [OperatorController::class, 'chargerStatus']
-    )->name('operator.charger-status');
+    // MONITOR STATUS CHARGER
+    Route::get('/operator/charger-status', [OperatorController::class, 'chargerStatus'])
+        ->name('operator.charger-status');
 
 
-    // Update Status Charger
-    Route::patch(
-        '/operator/chargers/{charger}/status',
-        [OperatorController::class, 'updateChargerStatus']
-    )->name('operator.chargers.status');
+    // UPDATE STATUS CHARGER
+    Route::patch('/operator/chargers/{charger}/status', [OperatorController::class, 'updateChargerStatus'])
+        ->name('operator.chargers.status');
 
 
-    // Monitor Sesi Charging
-    Route::get(
-        '/operator/sessions',
-        [OperatorController::class, 'sessions']
-    )->name('operator.sessions');
+    // MONITOR SESI CHARGING
+    Route::get('/operator/sessions', [OperatorController::class, 'sessions'])
+        ->name('operator.sessions');
 
 
-    // Riwayat Sesi Charging
-    Route::get(
-        '/operator/history',
-        [OperatorController::class, 'history']
-    )->name('operator.history');
+    // RIWAYAT SESI CHARGING
+    Route::get('/operator/history', [OperatorController::class, 'history'])
+        ->name('operator.history');
 
 
-    // Laporan Penggunaan Charger
-    Route::get(
-        '/operator/report',
-        [OperatorController::class, 'report']
-    )->name('operator.report');
+    // LAPORAN PENGGUNAAN CHARGER
+    Route::get('/operator/report', [OperatorController::class, 'report'])
+        ->name('operator.report');
 
 });

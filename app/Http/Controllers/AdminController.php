@@ -2,25 +2,26 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
-use App\Models\Location;
-use App\Models\Charger;
-use App\Models\ChargingSession;
-use App\Models\Payment;
+use Illuminate\Support\Facades\DB;
+use Illuminate\View\View;
 
 class AdminController extends Controller
 {
-    public function index()
+    public function index(): View
     {
-        $totalUsers = User::where('role', 'user')->count();
+        $db = DB::connection();
 
-        $totalLocations = Location::count();
+        $totalUsers = $db->table('users')
+            ->where('role', 'user')
+            ->count();
 
-        $totalChargers = Charger::count();
+        $totalLocations = $db->table('locations')->count();
 
-        $totalSessions = ChargingSession::count();
+        $totalChargers = $db->table('chargers')->count();
 
-        $totalPayments = Payment::count();
+        $totalSessions = $db->table('charging_sessions')->count();
+
+        $totalPayments = $db->table('payments')->count();
 
         return view('admin.dashboard', compact(
             'totalUsers',
